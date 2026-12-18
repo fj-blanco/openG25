@@ -1,0 +1,167 @@
+{
+  "profiles": [
+    {
+      "name": "Dense",
+      "benchmark": {
+        "n": 446,
+        "source": "dense",
+        "median": 0.01047,
+        "p95": 0.013428
+      }
+    },
+    {
+      "name": "FamilyTreeDNA Family Finder v1",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.015646,
+        "p95": 0.021609
+      }
+    },
+    {
+      "name": "FamilyTreeDNA Family Finder v2",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.010518,
+        "p95": 0.013426
+      }
+    },
+    {
+      "name": "FamilyTreeDNA Family Finder v3",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.013791,
+        "p95": 0.018962
+      }
+    },
+    {
+      "name": "FamilyTreeDNA Family Finder v4",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.011406,
+        "p95": 0.01479
+      }
+    },
+    {
+      "name": "MyHeritage v1",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.010528,
+        "p95": 0.013355
+      }
+    },
+    {
+      "name": "MyHeritage v2",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.013811,
+        "p95": 0.018911
+      }
+    },
+    {
+      "name": "MyHeritage v3",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.013829,
+        "p95": 0.018924
+      }
+    },
+    {
+      "name": "AncestryDNA v1",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.010445,
+        "p95": 0.013599
+      }
+    },
+    {
+      "name": "23andMe v3",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.010558,
+        "p95": 0.013577
+      }
+    },
+    {
+      "name": "23andMe v4",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.010875,
+        "p95": 0.013804
+      }
+    },
+    {
+      "name": "23andMe v5",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.015517,
+        "p95": 0.021626
+      }
+    },
+    {
+      "name": "AncestryDNA v2a/b",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.010659,
+        "p95": 0.013757
+      }
+    },
+    {
+      "name": "AncestryDNA v2c/d",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.010682,
+        "p95": 0.013787
+      }
+    },
+    {
+      "name": "AncestryDNA v2e",
+      "benchmark": {
+        "n": 446,
+        "source": "simulated",
+        "median": 0.010746,
+        "p95": 0.013976
+      }
+    },
+    {
+      "name": "GSA",
+      "benchmark": {
+        "n": 66,
+        "source": "measured",
+        "median": 0.013399,
+        "p95": 0.018766
+      }
+    },
+    {
+      "name": "Unrecognized array"
+    }
+  ],
+  "files": [
+    "map.gz",
+    "arrays.gz",
+    "local.gz",
+    "factors.bin"
+  ],
+  "errors": [
+    "",
+    "Use a single-sample file with two alleles per marker.",
+    "Too few matching markers. At least 50,000 core SNPs are required.",
+    "Conflicting calls or incompatible alleles. Try the original raw file.",
+    "Unusual heterozygosity. Use a diploid file with explicit reference calls.",
+    "Too many missing calls. Check the original file.",
+    "Unstable projection. Please check the marker coverage.",
+    "This VCF lacks reference calls. Use a dense single-sample VCF."
+  ]
+}

@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.vcf
+*.vcf.gz
+*.zip
+*.txt
+!requirements.txt
+*.tsv
+*.csv
+!assets/*.csv
+.github/modernize/
