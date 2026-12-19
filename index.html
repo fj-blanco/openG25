@@ -7,12 +7,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>openG25</title>
 <link rel="icon" href="web/helix.svg">
-<link rel="stylesheet" href="web/screen.css">
-<script type="module" src="web/main.js"></script>
+<link rel="stylesheet" href="web/screen.css?v=2">
+<script type="module" src="web/main.js?v=2"></script>
 </head>
 <body>
 <main id="window">
-<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>Beta 1</strong>
+<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>Beta 2</strong>
 <button data-info="help" title="Help" aria-label="Help">?</button><button id="maximize" title="Expand window" aria-label="Expand window">□</button><button id="reset" title="Clear sample" aria-label="Clear sample">×</button></header>
 <nav aria-label="Workbench">
 <button id="open"><u>F</u>ile…</button><button data-info="results"><u>B</u>enchmarks</button><button data-info="about"><u>M</u>ethod</button><button data-info="privacy"><u>P</u>rivacy</button><button data-info="help"><u>H</u>elp</button>
@@ -21,15 +21,23 @@
 <div class="desk">
 <aside>
 <fieldset id="sample"><legend>Sample</legend>
-<input id="picker" hidden type="file" accept=".txt,.csv,.tsv,.zip,.gz,.vcf,.tab">
+<input id="picker" hidden type="file">
 <div id="empty">
 <button id="drop" class="sunken"><img src="web/folder.svg" width="85" height="70" alt=""><b>Drop a raw DNA file here</b><span>TXT, CSV, TSV, ZIP or GZ</span></button>
 <button id="choose" class="primary">Open raw file…</button>
 <button id="demo">Try an example</button>
 <p>23andMe, FamilyTreeDNA, MyHeritage, AncestryDNA and dense genotype files.</p>
-<small>Model download on first use · 196 MiB</small>
+<div class="model"><small id="modelState">First download · 196 MiB</small>
+<button id="prepare" disabled>Load model first</button></div>
 </div>
-<div id="loading" hidden><p id="step"></p><progress id="progress" max="100"></progress><p>Your file stays on this device.</p><button id="cancel">Cancel</button></div>
+<div id="loading" hidden>
+<b id="step"></b>
+<progress id="progress" max="100" aria-label="Overall progress"></progress>
+<div id="transfer"></div>
+<p id="wait"></p>
+<p>Your file stays on this device.</p>
+<button id="cancel">Cancel</button>
+</div>
 <div id="loaded" hidden><b id="profile"></b><p id="match"></p><dl id="counts"></dl><p id="accuracy"></p>
 <div class="toggle" role="group" aria-label="Coordinate format"><label for="coords">Coordinates</label>
 <button id="scaled" aria-pressed="true">Scaled</button><button id="unscaled" aria-pressed="false">Unscaled</button></div><textarea id="coords" rows="3" readonly spellcheck="false"></textarea>
@@ -55,10 +63,10 @@
 <div class="finder"><label for="locate">Find on plot</label><input type="search" id="locate" autocomplete="off" placeholder="Population or region" list="available"><datalist id="available"></datalist><button id="goto">Show</button><button id="clearFocus">Clear focus</button></div>
 </div>
 <div id="list" hidden>
-<div class="toolbar"><label for="find">Find</label><input id="find" type="search" placeholder="Population"><button id="export">Save table…</button></div>
+<div class="toolbar"><select id="resolution" aria-label="Reference grouping"><option value="regions">Regional</option><option value="detail">Detailed</option></select><label for="find">Find</label><input id="find" type="search" placeholder="Population"><button id="export">Save table…</button></div>
 <p id="rankNote"></p>
 <div class="tablebox sunken"><table><thead><tr><th>Rank</th><th>Population</th><th>n</th><th>Distance</th></tr></thead><tbody id="neighbors"></tbody></table></div>
-<p>Distances use all 25 scaled coordinates. Select a row to find it on the plot.</p>
+<p>Distances use all 25 scaled coordinates. Select a row to find it on the plot. <span id="poolNote"></span></p>
 </div>
 </div>
 </section>
@@ -68,7 +76,7 @@
 <dialog id="dialog"><header><img src="web/helix.svg" width="18" height="18" alt=""><span id="title"></span><button aria-label="Close dialog" id="close">×</button></header>
 <article id="references" hidden>
 <h2>Comparison panel</h2>
-<p id="panelNote">Using 459 openG25 population averages.</p>
+<p id="panelNote">6,847 samples · 483 regional or 508 detailed averages.</p>
 <button id="restorePanel" disabled>Restore openG25 averages</button>
 <h2>Use your own references</h2>
 <p>A local CSV replaces the reference points and the distance table. Each view projects all your rows onto its existing axes. Your file stays in this tab.</p>
@@ -83,9 +91,12 @@
 <h2>Open a file</h2>
 <p>Choose one person's raw autosomal data. Leave it zipped if the archive contains one text file. You can also try the example, a synthetic point between population averages.</p>
 <p>Use four columns (rsID, chromosome, position, genotype) or separate the two alleles into five columns. Save letters such as AG, with tabs, spaces or commas. For a single-sample VCF, include diploid GT calls at reference and variant sites. A variants-only VCF can bias the result.</p>
-<p>The limit is 512 MiB after decompression. You need at least 50,000 matched core SNPs. Use an up-to-date desktop browser with WebAssembly enabled.</p>
+<p>The limit is 512 MiB after decompression. You need at least 50,000 matched core SNPs. If you opened this page inside another app, try opening the link directly in Safari, Chrome or Firefox.</p>
+<h2>First download</h2>
+<p>The model is 196 MiB. On a slow connection this can take several minutes. Choose <b>Load model first</b> to finish downloading before you select a file. Keep this tab open. If interrupted, try again. When storage is available, the browser reuses verified parts of the model.</p>
+<p>If the browser runs out of memory, close other tabs or try a computer. If a ZIP does not open, extract the file and choose the text file inside.</p>
 <h2>Read the plot</h2>
-<p>Click a population to see its regions. Zoom with the mouse wheel, pinch or use + and −. Drag to pan. Fit restores the full view. Search for a region to jump straight to it. Zooming changes the labels and points on the plot. Distances always use all 25 coordinates and the full reference list.</p>
+<p>Click a population to see its regions. Zoom with the mouse wheel, pinch or use + and −. Drag to pan. Fit restores the full view. Search for a region to jump straight to it. Zooming changes the labels and points on the plot. Choose Regional or Detailed in Population distances. The Regional list combines related local samples into one average. Detailed ranks each sample group separately. Zooming has no effect on the ranking.</p>
 <p>Scaled and Unscaled change the coordinate row, clipboard and CSV. The plot and distances always use scaled data. Keep the OpenG25 label when sharing estimates.</p>
 </article>
 <article id="about" hidden>
@@ -94,9 +105,10 @@
 <p>The reader matches autosomal rsIDs and checks alleles on either strand. Files that declare build 37 can also use positions. The closest marker list gives a suggested chip version. Companies sometimes use almost identical lists.</p>
 <h2>Reference panel</h2>
 <p>We projected modern samples with openG25 and averaged them by population. For samples that helped train the model, we adjusted the estimates to account for their influence on the axes. This adjustment only affects the references.</p>
-<p>The overview combines regional points by sample count. Zoom in to see the individual groups. Colored areas show one standard deviation along each main direction of variation. Click a point to check the sample count. Small groups give less stable averages.</p>
+<p>The overview combines points by sample count. Zoom in to see regions, then local samples. In the distance table, Regional gives Catalonia one entry and the Valencian Community one. Detailed lists each local reference. A close match cannot identify a birthplace. Colored areas show one standard deviation along each main direction of variation. Click a point to check the sample count. Small groups give less stable averages.</p>
 <p>Europe · Classic uses a fixed European reference plane. The other views use principal components of openG25 averages. Each view has its own axes.</p>
-<p><a href="assets/populations.csv" download>Population averages and counts (CSV)</a> · <a href="assets/modern_scaled.csv" download>Scaled rows</a> · <a href="assets/modern_unscaled.csv" download>Unscaled rows</a></p>
+<p>Regional averages · <a href="assets/regional.csv" download>Counts and coordinates</a> · <a href="assets/regional_scaled.csv" download>Scaled rows</a> · <a href="assets/regional_unscaled.csv" download>Unscaled rows</a></p>
+<p>Detailed averages · <a href="assets/populations.csv" download>Counts and coordinates</a> · <a href="assets/modern_scaled.csv" download>Scaled rows</a> · <a href="assets/modern_unscaled.csv" download>Unscaled rows</a></p>
 <p>openG25 estimates can differ from Global25 coordinates. A nearby population describes genetic similarity in this panel. It cannot establish an ancestor or an ethnicity.</p>
 </article>
 <article id="results" hidden>
@@ -109,7 +121,7 @@
 </article>
 <article id="privacy" hidden>
 <h2>What leaves this device?</h2>
-<p>The host receives ordinary requests for static files, including your IP address. Every sample uses the same model downloads. The browser finishes these requests before reading the raw DNA data. Local reference files also stay in the browser.</p>
+<p>The host receives ordinary requests for static files, including your IP address. Every sample uses the same model downloads. The browser finishes these requests before reading the raw DNA data. It can save parts of the public model for reuse. Clearing site data removes those parts. Local reference files also stay in the browser.</p>
 <p>The calculation runs in a local WebAssembly worker. We send no file, filename, kit match or coordinates to a server. We use no trackers, cookies or browser storage for sample data.</p>
 <p>Clear removes your result from the page. Copies you save or put on the clipboard may persist. Treat coordinates as sensitive data too. For offline use, serve your own copy on localhost.</p>
 </article>

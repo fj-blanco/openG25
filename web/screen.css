@@ -111,3 +111,11 @@ article a{color:navy}
 .tabs #panels{margin-left:auto;margin-right:3px}
 #panelError{color:#8e0000}
 @media(max-width:500px){.tabs button,.tabs #panels{font-size:12px;padding:5px 6px}}
+
+.model{display:flex;align-items:center;justify-content:space-between;gap:6px;grid-column:1/-1;flex-wrap:wrap}
+#empty #prepare{font-size:13px;padding:4px 8px;min-height:26px}
+#loading{line-height:1.45}
+#step{color:navy;display:block;margin:10px 0}
+#transfer{font-variant-numeric:tabular-nums;margin:4px 0}
+#wait{min-height:3em}
+#err{overflow-wrap:anywhere}

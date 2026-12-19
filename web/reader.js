@@ -50,37 +50,17 @@ async function each(stream, callback){
     }
   } finally {reader.releaseLock();}
 }
-async function resource(path){
-  const res=await fetch("../"+path,{credentials:"omit",referrerPolicy:"no-referrer"});
-  if(!res.ok)stop("Cannot load the model. Check the connection and try again.");
-  return res;
-}
+importScripts("model.js?v=2");
+let engine;
 async function run({file,files,errors}){
-  status("Loading projection engine",1);
-  const bytes=await (await resource("openg25/project.wasm")).arrayBuffer();
-  const api=(await WebAssembly.instantiate(bytes,{})).instance.exports;
-  const mem=new Uint8Array(api.memory.buffer);
-  const total=files.reduce((t,_,i)=>t+api.length(i),0);
-  let progress=0,last=0;
-  for(const [i,name] of files.entries()){
-    const res=await resource("assets/"+name);
-    const zip=name.endsWith(".gz")&&!res.headers.get("content-encoding")?.includes("gzip");
-    let offset=api.address(i);
-    const end=offset+api.length(i);
-    await each(zip?res.body.pipeThrough(new DecompressionStream("gzip")):res.body, chunk=>{
-      if(offset+chunk.length>end)stop("Unexpected model size.");
-      mem.set(chunk,offset); offset+=chunk.length;
-      progress+=chunk.length;
-      const p=Math.floor(78*progress/total);
-      if(p>last){last=p;status("Loading local model",p);}
-    });
-    if(offset!==end)stop("Incomplete model download. Please retry.");
-  }
-  if(!api.start())stop("Model and engine versions differ. Reload this page.");
-  status("Reading your file locally",79);
+  if(!engine)engine=await loadModel(files);
+  if(!file){postMessage({ready:true});return;}
+  const {api,mem}=engine;
+  let last=85;
+  status("Reading your file locally",86);
   api.clear();
   const {stream,size,checksum}=await openFile(file);
-  let n=0,hash=-1;
+  let n=0,hash=-1,nextReport=0;
   await each(stream,chunk=>{
     n+=chunk.length;
     if(n>limit)stop("Please choose a file under 512 MiB uncompressed.");
@@ -89,8 +69,11 @@ async function run({file,files,errors}){
       const part=chunk.subarray(i,i+65536);
       mem.set(part,api.address(4));api.feed(part.length);
     }
-    const p=size?79+Math.floor(n/size*13):80;
-    if(p>last){status("Reading your file locally",p);last=p;}
+    const p=size?86+Math.floor(n/size*7):86;
+    if(p>last||n>=nextReport){
+      status("Reading locally · "+(n/MiB).toFixed(1)+" MiB",p);
+      last=p;nextReport=n+4*MiB;
+    }
   });
   if((size!==undefined&&n!==size)||(checksum!==undefined&&((~hash)>>>0)!==checksum))
     stop("Damaged file. Try a fresh copy.");
@@ -103,4 +86,10 @@ async function run({file,files,errors}){
   if(!coordinates.every(Number.isFinite))stop("The projection is unstable.");
   postMessage({stats,coordinates});
 }
-onmessage=e=>run(e.data).catch(err=>postMessage({error:err.message||"Unable to read this file."}));
+onmessage=e=>run(e.data).catch(err=>{
+  const message=!engine&&err instanceof RangeError?
+    "Not enough memory. Close other tabs or try a desktop browser.":
+    engine&&err instanceof TypeError?"Cannot unpack this file. Extract it and open the text file directly.":
+    err.message||"Unable to read this file.";
+  postMessage({error:message});
+});

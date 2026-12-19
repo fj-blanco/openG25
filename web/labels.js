@@ -1,5 +1,5 @@
-// The overview is a drawing layer. All ranking and exports retain individual groups.
-export const detailZoom=2;
+// Aggregate named children once. A pooled row replaces every child in its level.
+export const regionZoom=2, detailZoom=5;
 export function overview(points,groups){
   const lookup=new Map(points.map(p=>[p.name,p]));
   const parents=[];
@@ -19,7 +19,15 @@ const aliases={
   Spanish_Castilla_y_Leon:"Spanish Castilla y León",Spanish_Andalucia:"Spanish Andalucía",
   Spanish_Aragon:"Spanish Aragón",Spanish_Cataluna:"Spanish Cataluña",
   Spanish_Pais_Vasco:"Basque Country (Spain)",Spanish_Castilla_La_Mancha:"Spanish Castilla-La Mancha",
-  Spanish_IBS:"Spanish (IBS)",Finnish_FIN:"Finnish (FIN)",British_GBR:"British (GBR)",
+  Spanish_IBS:"Spain (IBS, region unknown)",Spanish_Busby:"Spain (Busby collection)",
+  Spanish_Catalonia:"Spanish Catalonia",Spanish_Valencian_Community:"Spanish Valencian Community",
+  Spanish_Unspecified:"Spain (region unspecified)",Spanish_Baleares:"Spanish Balearic Islands",
+  Spanish_Catalunya_Central:"Spanish Central Catalonia",Spanish_Peri_Catalonia:"Spanish Peri-Catalonia",
+  Spanish_Penedes:"Spanish Penedès",Spanish_Barcelones:"Spanish Barcelonès",
+  English_Kent:"English Kent",Orcadian:"Orcadian (Orkney)",German_Busby:"German (Busby)",
+  Italian_Toscana:"Italian Tuscany",Italian_Lombardia:"Italian Lombardy",Finnish_FIN:"Finnish (FIN)",
+  Mongol_Inner_Mongolia_combined:"Mongol (Inner Mongolia)",Japanese_combined:"Japanese",
+  Dai_combined:"Dai",Yoruba_combined:"Yoruba",Fulani_Ziniare:"Fulani Ziniaré",
   Italian_Tuscany_TSI:"Italian Tuscany (TSI)",Basque_French:"Basque (France)",Basque_Spanish:"Basque (Spain)",
   German_Tartu:"German (Tartu)",French_South:"Southern France",
   Mexican_Los_Angeles:"Mexican ancestry (Los Angeles)",Colombian_Medellin:"Colombian (Medellín)"
@@ -28,7 +36,9 @@ export function longName(s){return Object.hasOwn(aliases,s)?aliases[s]:s.replace
 export function normal(s){
   return s.replace(/_/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 }
-export const matches=(p,q)=>normal(p.name).includes(q)||normal(longName(p.name)).includes(q);
+const aliasesSearch={Spanish_Catalonia:"catalunya cataluna cataluña",Spanish_Valencian_Community:"comunitat valenciana comunidad valenciana",Spanish_Alacant:"alicante",Spanish_Girona:"gerona",Spanish_Cataluna:"catalonia catalunya"};
+export const matches=(p,q)=>normal(p.name).includes(q)||normal(longName(p.name)).includes(q)||
+  (Object.hasOwn(aliasesSearch,p.name)&&normal(aliasesSearch[p.name]).includes(q));
 export function labelFor(s){
   if(s==="Spanish_Alacant")return "Alicante";
   if(s==="Greek_Central_Macedonia")return "Greek Macedonia";

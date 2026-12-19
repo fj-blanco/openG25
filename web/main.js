@@ -1,12 +1,12 @@
 import {parseRows} from "./references.js";
 import {color,contours} from "./areas.js";
-import {detailZoom,labelFor,longName,matches,normal,overview,pin} from "./labels.js";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin} from "./labels.js?v=2";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
 const status = s => $("status").textContent=s;
 const chart=$("chart"), ctx=chart.getContext("2d");
-let builtIn=[],local=false,spread,regions,groups,factors,output="scaled";
+let allPoints=[],nested,pooled=[],builtIn=[],local=false,spread,regions,groups,factors,output="scaled";
 let people=[], ranked=[], planes, info, worker, sample=null;
 let zoom=1, dx=0, dy=0, drawn=[], selected, demo=false;
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
@@ -22,6 +22,16 @@ function download(name,data){
   a.download=name; a.href=URL.createObjectURL(data);a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
+function rerank(){
+  const rows=local||$("resolution").value==="detail"?people:pooled;
+  ranked=sample?rows.map(p=>({...p,d:distance(p.v,sample)})).sort((a,b)=>a.d-b.d):rows;
+  $("resolution").hidden=local;
+  $("poolNote").textContent=local?"":rows===pooled?"Regional combines local groups by sample count. Choose Detailed to see them separately.":"Regions with more subdivisions have more chances to appear near the top.";
+}
+$("resolution").onchange=()=>{
+  rerank();showPanel("distances");
+  if(sample)status("Closest reference: "+short(ranked[0].name)+" ("+fmt(ranked[0].d)+")");
+};
 function showPanel(id){
   const plot=id==="plot";
   $("graph").hidden=!plot;$("list").hidden=plot;
@@ -29,7 +39,7 @@ function showPanel(id){
     $(tab).classList.toggle("on",id===tab);
     $(tab).setAttribute("aria-pressed",id===tab);
   }
-  if(plot)draw();else {table();$("nref").textContent=people.length+(local?" local rows":" populations");}
+  if(plot)draw();else {table();$("nref").textContent=ranked.length+(local?" local rows":" populations");}
 }
 function table(){
   $("neighbors").replaceChildren();
@@ -40,8 +50,13 @@ function table(){
   $("export").disabled=!sample;
   const term=normal($("find").value);
   ranked.forEach((p,i)=>{
-    if(!matches(p,term))return;
+    if(!matches(p,term)&&!p.members?.some(name=>matches({name},term)))return;
     const tr=row($("neighbors"),[sample?i+1:"–",short(p.name),p.local?"–":p.n,sample?fmt(p.d):"–"]);
+    if(p.members){
+      const parts=p.members.map(longName).join(", ");
+      tr.cells[1].title=parts;
+      if(term&&!matches(p,term))tr.cells[1].append(" (includes "+p.members.filter(name=>matches({name},term)).map(longName).join(", ")+")");
+    }
     tr.tabIndex=0;
     tr.onclick=()=>focusOn(p);
     tr.onkeydown=e=>{if(e.key==="Enter")focusOn(p);};
@@ -55,14 +70,14 @@ function focusOn(p){
   const mode=$("region").value;
   if(!p.local){
     if(!p.eu)$("region").value="World";
-    else if(mode==="World"||regions[mode]&&!regions[mode].includes(p.name))$("region").value="Classic";
+    else if(mode==="World"||regions[mode]&&!regions[mode].includes(p.name)&&!p.members?.every(key=>regions[mode].includes(key)))$("region").value="Classic";
   }
   showPanel("plot");fit();
-  zoom=detailZoom;draw();
+  zoom=p.members?regionZoom:detailZoom;draw();
   selected=p.name;$("locate").value=short(p.name);$("pointer").textContent=describe(p);
-  const marker=drawn.find(q=>q.name===p.name);
+  const marker=allPoints.find(q=>q.name===p.name);
   if(marker){
-    const factor=p.local?1:p.eu?2.8:4;
+    const factor=p.local?1:p.members?2:p.eu?1.5:2;
     zoom*=factor;
     dx=(marker.cx-marker.px)*factor;dy=(marker.cy-marker.py)*factor;
   }
@@ -72,6 +87,10 @@ function locate(){
   const q=normal($("locate").value);
   if(!q){fit();return;}
   const choices=people.filter(p=>matches(p,q));
+  if(!local){
+    const regional=pooled.find(p=>p.members&&(normal(short(p.name))===q||normal(p.name)===q));
+    if(regional)return focusOn(regional);
+  }
   const exact=choices.find(p=>normal(short(p.name))===q||normal(p.name)===q);
   if(!local&&!exact){
     const parent=groups.World.find(g=>normal(g.name)===q);
@@ -106,8 +125,8 @@ function draw(){
   const plane=region;
   const classic=plane==="Classic",eu=plane!=="World",[mu,a,b]=planes[plane];
   const list=local?people.slice():people.filter(p=>regions[region]?regions[region].includes(p.name):!eu||p.eu);
-  const broad=!local&&zoom<detailZoom;
-  const visible=broad?overview(list,groups[region]):list;
+  const broad=!local&&zoom<regionZoom;
+  const visible=broad?overview(list,groups[region]):!local&&zoom<detailZoom?overview(list,nested[region]):list;
   const own=sample?[{v:sample,name:demo?"Example":"You",user:true}]:[];
   const project=p=>{
     const v=p.v.map((x,i)=>x-mu[i]);
@@ -164,9 +183,10 @@ function draw(){
   ctx.textAlign="left";ctx.fillText(plane==="Europe"?"Axis 2":"PC2",left,12);
   const points=pts.map(p=>({...p,px:x(p.x),py:y(p.y),cx:left+w/2,cy:top+h/2}));
   if(!local&&$("areas").checked)contours(ctx,points,spread[plane],sx,sy,selected,[left,top,w,h]);
+  allPoints=points;
   drawn=points
     .filter(p=>p.px>=left&&p.px<=right&&p.py>=top&&p.py<=bottom);
-  const priority=["Basque","Spanish","French","Italian","Russian","Greek","Finnish","Ukrainian","Han","Greenlander","Lebanese","Madagascar","Puerto_Rican","Colombian_Medellin","Peruvian_Lima","Portuguese","Spanish_Alacant","Danish","Welsh","German_Tartu","Scottish","Polish","Ukrainian_Lviv","English","Dutch","Spanish_Galicia","Spanish_Cantabria","Spanish_Castilla_y_Leon","Swedish","Sardinian","Italian_Tuscany","English_Cornwall","Czech","Greek_Central_Macedonia","Basque_Spanish","Finnish_East","French_Brittany","Russian_Ryazan","Serbian","Spanish_Valencia","Orcadian","French_South","Estonian","Maltese","Yoruba","Papuan","Japanese","Korean","Gujarati","Mayan","Somali_Kenya","Moroccan","Mongol","Han_Guangdong","Koryak","Lebanese_Christian","Tibetan","Mende_Sierra_Leone"];
+  const priority=["Basque","Spanish","French","Italian","Russian","Greek","Finnish","Ukrainian","Han","Greenlander","Lebanese","Madagascar","Puerto_Rican","Colombian_Medellin","Peruvian_Lima","Portuguese","Spanish_Alacant","Danish","Welsh","Irish","German","German_Tartu","Scottish","Spanish_Catalonia","Spanish_Valencian_Community","Polish","Ukrainian_Lviv","English","Dutch","Spanish_Galicia","Spanish_Cantabria","Spanish_Castilla_y_Leon","Swedish","Sardinian","Italian_Tuscany","English_Cornwall","Czech","Greek_Central_Macedonia","Basque_Spanish","Finnish_East","French_Brittany","Russian_Ryazan","Serbian","Spanish_Valencia","Orcadian","French_South","Estonian","Maltese","Yoruba","Papuan","Japanese","Korean","Gujarati","Mayan","Somali_Kenya","Moroccan","Mongol","Han_Guangdong","Koryak","Lebanese_Christian","Tibetan","Mende_Sierra_Leone"];
   function importance(p){
     if(p.user)return 1e5;
     if(p.name===selected)return 1e4;
@@ -219,6 +239,7 @@ function draw(){
       }
       ctx.fillStyle=important?"#fff7ce":"rgba(255,255,255,.91)";ctx.fillRect(u-1,v,len+2,14);
       ctx.fillStyle=p.user?"#081c55":important?"#071f4e":color(p.name);ctx.fillText(text,u,v+11);
+      p.labelBox=[u,v,u+len,v+14];
       rects.push([u-3,v-2,u+len+3,v+16]);n++;break;
     }
   }
@@ -228,6 +249,11 @@ const touches=new Map();
 let center=[0,0],gesture=null;
 function nearby(e){
   const [x,y]=coords(e);
+  for(const p of drawn){
+    if(!p.labelBox)continue;
+    const [l,t,r,b]=p.labelBox;
+    if(x>=l&&x<=r&&y>=t&&y<=b)return p;
+  }
   let nearest=null,best=15;
   for(const p of drawn){
     const d=Math.hypot(x-p.px,y-p.py);
@@ -247,13 +273,13 @@ function scale(f,at=center,to=at){
   dx=to[0]-center[0]+(dx+center[0]-at[0])*ratio;
   dy=to[1]-center[1]+(dy+center[1]-at[1])*ratio;
   if(zoom===1)dx=dy=0;
-  if(!local&&zoom<detailZoom){selected=null;$("locate").value="";}
+  if(!local&&zoom<regionZoom){selected=null;$("locate").value="";}
   $("pointer").textContent="";
   draw();
 }
 function expand(p){
   selected=null;$("locate").value="";
-  scale(3.6/zoom,[p.px,p.py],center);
+  scale((zoom<regionZoom?3.6:8)/zoom,[p.px,p.py],center);
   $("pointer").textContent=short(p.name)+" · "+p.members.length+" groups";
 }
 function pointerState(){
@@ -281,7 +307,7 @@ chart.onpointermove=e=>{
   }
   const p=nearby(e);
   chart.style.cursor=p?.members?"zoom-in":p?"pointer":"crosshair";
-  $("pointer").textContent=describe(p||people.find(q=>q.name===selected));
+  $("pointer").textContent=describe(p||allPoints.find(q=>q.name===selected));
 };
 chart.onpointerup=chart.onpointercancel=chart.onlostpointercapture=e=>{
   if(!touches.delete(e.pointerId))return;
@@ -315,11 +341,18 @@ function phase(which){
   for(const id of ["empty","loading","loaded"])$(id).hidden=id!==which;
   $("err").hidden=true;$("open").disabled=which==="loading";
 }
+let timer,prepared=false;
+function stopWorker(){
+  clearInterval(timer);
+  worker?.terminate();worker=null;prepared=false;
+  $("prepare").disabled=!info;
+  $("modelState").textContent="First download · 196 MiB";
+}
 function reset(){
-  worker?.terminate();worker=null;sample=null;demo=false;
+  stopWorker();sample=null;demo=false;
   $("picker").value=$("find").value=$("coords").value="";
   for(const id of ["profile","match","counts","accuracy","err"])$(id).replaceChildren();
-  ranked=people;if(!local)$("region").value="Classic";$("you").hidden=true;
+  rerank();if(!local)$("region").value="Classic";$("you").hidden=true;
   phase("empty");table();showPanel("plot");fit();status("Ready");
 }
 function coordinates(format){
@@ -332,7 +365,7 @@ function coordinates(format){
 for(const id of ["scaled","unscaled"])$(id).onclick=()=>coordinates(id);
 function show({coordinates:values,stats}){
   sample=values;
-  ranked=people.map(p=>({...p,d:distance(p.v,sample)})).sort((a,b)=>a.d-b.d);
+  rerank();
   if(!local)$("region").value=ranked[0].eu?"Classic":"World";
   phase("loaded");
   $("you").hidden=false;
@@ -358,23 +391,67 @@ function show({coordinates:values,stats}){
   status((demo?"Example":"Complete")+" · Closest reference: "+short(ranked[0].name)+" ("+fmt(ranked[0].d)+")");
 }
 function fail(message){
-  reset();$("err").textContent=message;$("err").hidden=false;status("Could not read the file");
+  reset();$("err").textContent=message;$("err").hidden=false;status("Stopped · "+message);
 }
 function open(file){
-  if(!file)return;
-  reset();
-  if(!info||!planes)return fail("Reference data unavailable. Reload the page.");
-  if(!window.DecompressionStream||!window.WebAssembly)return fail("This browser lacks WebAssembly or decompression support.");
-  phase("loading");$("step").textContent="Starting the local engine";$("progress").value=0;
-  worker=new Worker("web/reader.js");
-  worker.onmessage=({data})=>{
-    if(data.error)return fail(data.error);
-    if(data.coordinates){worker.terminate();worker=null;return show(data);}
-    $("progress").value=data.percent;$("step").textContent=data.text+" · "+data.percent+"%";status(data.text);
-  };
-  worker.onerror=()=>fail("The worker stopped. Try a current desktop browser with more free memory.");
-  worker.postMessage({file,files:info.files,errors:info.errors});
+  if(file)start(file);
 }
+function start(file){
+  if(!prepared)reset();
+  if(!info||!planes)return fail("Reference data unavailable. Reload the page.");
+  if(!window.Worker||!window.WebAssembly||!window.DecompressionStream||!window.crypto?.subtle||!Blob.prototype.stream)
+    return fail("Open the HTTPS link directly in a current browser such as Safari, Chrome or Firefox.");
+  if(file&&!file.size)return fail("This file is empty. Choose a raw DNA file.");
+  phase("loading");
+  $("step").textContent=prepared?"Opening your file":"Starting the local engine";
+  $("progress").value=0;
+  $("transfer").textContent="";
+  const hint="Keep this tab open. The first download can take several minutes.";
+  $("wait").textContent=prepared?"":hint;
+  let last=performance.now(),reading=prepared;
+  const started=last;
+  try{
+    worker??=new Worker("web/reader.js?v=2");
+    const current=worker;
+    prepared=false;
+    const active=()=>current===worker;
+    timer=setInterval(()=>{
+      if(!active())return;
+      const idle=(performance.now()-last)/1000;
+      if(idle>100)return fail("No progress for 100 seconds. Try again in a separate browser tab or on a computer.");
+      if(idle>5)$("wait").textContent=reading?"Still reading locally. Large files can take a while.":
+        "Waiting for model data · "+Math.floor(idle)+" s. Slow connections retry automatically.";
+    },1000);
+    worker.onmessage=({data})=>{
+      if(!active())return;
+      last=performance.now();
+      if(data.error)return fail(data.error);
+      if(data.ready){
+        clearInterval(timer);prepared=true;
+        phase("empty");$("prepare").disabled=true;
+        $("modelState").textContent="Model ready";
+        status("Ready · Open a raw file to calculate locally");
+        return;
+      }
+      if(data.coordinates){stopWorker();return show(data);}
+      $("progress").value=data.percent;
+      $("step").textContent=data.text;
+      reading=data.percent>=86;
+      $("wait").textContent=reading?"":hint;
+      if(data.total){
+        const mb=n=>(n/1048576).toFixed(1);
+        const elapsed=(last-started)/1000;
+        const rate=elapsed>2&&data.network?" · "+mb(data.network/elapsed)+" MiB/s":"";
+        $("transfer").textContent=mb(data.loaded)+" / "+mb(data.total)+" MiB"+rate;
+      }else $("transfer").textContent="";
+      status(data.text+" · "+data.percent+"%");
+    };
+    worker.onerror=()=>{if(active())fail("The worker stopped. Close other tabs and retry in a current browser outside this app.");};
+    worker.onmessageerror=()=>{if(active())fail("Cannot read this file. Download it to this device first.");};
+    worker.postMessage({file,files:info.files,errors:info.errors});
+  }catch{fail("Cannot start the reader. Open this site in your browser and choose a file saved on this device.");}
+}
+$("prepare").onclick=()=>start(null);
 for(const id of ["reset","clear","cancel"])$(id).onclick=()=>{
   if(local)changePanel(builtIn);
   reset();
@@ -411,13 +488,14 @@ for(const button of document.querySelectorAll("[data-info]"))button.onclick=()=>
 };
 $("ok").onclick=$("close").onclick=()=>$("dialog").close();
 function refreshNames(){
-  $("available").replaceChildren(...people.map(p=>new Option(short(p.name),short(p.name))));
+  const options=local?people:[...people,...pooled.filter(p=>p.members)];
+  $("available").replaceChildren(...options.map(p=>new Option(short(p.name),short(p.name))));
 }
 function changePanel(rows){
   people=rows;local=rows!==builtIn;
-  ranked=sample?people.map(p=>({...p,d:distance(p.v,sample)})).sort((a,b)=>a.d-b.d):people;
+  rerank();
   $("panels").textContent=local?"Local CSV…":"References…";
-  $("panelNote").textContent=local?"Using "+rows.length+" local rows. Clear or reload to remove them.":"Using 459 openG25 population averages.";
+  $("panelNote").textContent=local?"Using "+rows.length+" local rows. Clear or reload to remove them.":"6,847 samples · 483 regional or 508 detailed averages.";
   $("areas").parentElement.hidden=local;
   $("areas").disabled=$("disp").hidden=local;
   $("mark").textContent=local?"Local reference":"Mean";
@@ -440,19 +518,28 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file,{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=2",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }
 try{
-  const [meta,axes,text,areas,lists,scaling,hierarchy]=await Promise.all(["benchmarks.json","planes.json","populations.csv","spread.json","regions.json","scale.json","overview.json"].map(asset));
+  const [meta,axes,text,areas,lists,scaling,hierarchy,subgroups,regionalCSV]=await Promise.all(["benchmarks.json","planes.json","populations.csv","spread.json","regions.json","scale.json","overview.json","regional.json","regional.csv"].map(asset));
   spread=areas;regions=lists;factors=scaling;groups=hierarchy;
   info=meta;planes=axes;
   people=text.trim().split(/\r?\n/).slice(1).map(s=>{
     const [name,n,eu,...v]=s.split(",");
     return {name,n:+n,eu:eu==="1",v:v.map(Number)};
   });
-  builtIn=people;
+  builtIn=people;nested=subgroups;
+  const byName=new Map(overview(builtIn,nested.World).map(p=>[p.name,p]));
+  pooled=regionalCSV.trim().split(/\r?\n/).slice(1).map(s=>{
+    const [name,n,eu,...v]=s.split(",");
+    const p=byName.get(name);
+    if(!p||p.n!==+n||p.eu!==(eu==="1")||v.length!==25||v.some((a,i)=>Math.abs(+a-p.v[i])>1.1e-7))throw Error();
+    byName.delete(name);
+    return {...p,v:v.map(Number)};
+  });
+  if(byName.size)throw Error();
   $("panels").disabled=false;
   refreshNames();
   for(const {name,benchmark:b} of info.profiles)if(b)row($("metrics"),[name,b.n,fmt(b.median),fmt(b.p95)]);

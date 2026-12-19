@@ -4,15 +4,22 @@ openG25 estimates 25 genetic coordinates from a raw autosomal DNA file. The coor
 
 [Try openG25 in your browser](https://fj-blanco.github.io/openG25/). Choose **Try an example** to explore the plots without a DNA file. For your own data, drop a text file, a gzip file or a ZIP containing one raw file. Select **Scaled** or **Unscaled** before you copy the row or save a CSV.
 
-The browser downloads the same model for everyone, about 196 MiB on first use. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
+The browser downloads the same model for everyone, about 196 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
 ## Reading the plot
 
-Click a population to see regional groups. For example, click **Spanish** to find Alicante and Galicia. You can also search by name. Zooming leaves the full distance ranking unchanged.
+Click **Spanish** to see regions such as Galicia and the Valencian Community. Click the Valencian Community to see Alicante, Castellón and Valencia. You can also search by name. Zooming leaves the distance ranking unchanged.
 
 ## Population averages
 
-Download [scaled](assets/modern_scaled.csv) or [unscaled](assets/modern_unscaled.csv) openG25 averages and use the same scale for your sample. The [panel table](assets/populations.csv) includes sample counts and 25 scaled values for each group.
+Beta 2 includes 6,847 samples. In **Population distances**, choose the level of detail you want.
+
+| View | Averages | Download |
+| --- | ---: | --- |
+| Regional (default) | 483 | [Scaled](assets/regional_scaled.csv) · [Unscaled](assets/regional_unscaled.csv) · [Counts and coordinates](assets/regional.csv) |
+| Detailed | 508 | [Scaled](assets/modern_scaled.csv) · [Unscaled](assets/modern_unscaled.csv) · [Counts and coordinates](assets/populations.csv) |
+
+For example, Regional gives Catalonia one entry. Detailed gives its ten sample groups ten chances to rank near the top. Both use the same 25 coordinates for your sample. For comparisons in another tool, use the same reference file and scale for both samples.
 
 To compare against your own references, select **References…** and choose the scale of your file. Use one name and 25 comma-separated values per line, without a header. Your rows replace the built-in panel until you restore it, clear the sample or reload the page.
 
