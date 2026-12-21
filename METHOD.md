@@ -22,13 +22,13 @@ The kit estimate targets a dense genome. Against published chip coordinates for 
 
 ## Population averages
 
-We used openG25 to project modern genotypes, then averaged the estimates within each named group. The panel covers 515 detailed groups, including 121 in the Europe views. The CSV files contain these estimates. Some samples also contributed to model development.
+We used openG25 to project modern genotypes, then averaged the estimates within each named group. The panel covers 537 detailed groups, including 128 in the Europe views. The CSV files contain these estimates. Some samples also contributed to model development.
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
 
 We used the collection localities in the [Allen Ancient DNA Resource](https://reich.hms.harvard.edu/allen-ancient-dna-resource-aadr-downloadable-genotypes-present-day-and-ancient-dna-data) for 1000 Genomes samples. The seven remaining IBS records have no regional label. The Balearic samples share one label because the sources disagree about individual islands. A collection site can differ from a participant’s family origins.
 
-An individual who helped define an axis can project too far along it. For historical samples used in model development and matching donor records, we estimate a correction from marker coverage and genetic similarity. We fit the correction on other population groups. For the additional Phase 3, Busby and Platt collections we also measure each matched donor’s own fitted contribution along the projection divided by the axis eigenvalues. We use its positive component as a lower bound on the adjustment strength, capped at 1.1. This estimate can be uncertain for small collections. The adjustment applies only when we build the reference panel. It leaves the coordinates of new users unchanged.
+An individual who helped define an axis can project too far along it. For historical samples used in model development and matching donor records, we estimate a correction from marker coverage and genetic similarity. We fit the correction on other population groups. For the additional Phase 3, Busby, Tartu and Platt collections we also measure each matched donor’s own fitted contribution along the projection divided by the axis eigenvalues. We use its positive component as a lower bound on the adjustment strength, capped at 1.1. This estimate can be uncertain for small collections. The adjustment applies only when we build the reference panel. It leaves the coordinates of new users unchanged.
 
 The scaled and unscaled files use the same labels in the same order. To convert a scaled row to unscaled values, divide each coordinate by its corresponding factor in [scale.json](assets/scale.json). The choice of export format leaves the plots and distances unchanged.
 
@@ -40,7 +40,7 @@ The other views use principal components of the scaled openG25 averages in each 
 
 The plot starts with broad labels. Zooming shows regions and then local groups. Basque references stay separate from the Spanish and French overview points.
 
-The Regional distance table combines selected localities and collections, weighting each by sample count. Each person contributes once. For example, the 83 samples from ten Catalan groups form one average and the 36 samples from three Valencian groups form another. [Group membership](assets/regional.json) appears under World. Regional also pools five Lebanese Christian groups. Choose Detailed to compare them separately. Detailed ranks all 515 averages separately. Local CSV files always use the rows you supply. Neither built-in view balances the number of participants across countries.
+The Regional distance table combines selected localities and collections, weighting each by sample count. Each person contributes once. For example, the 83 samples from ten Catalan groups form one average and the 36 samples from three Valencian groups form another. [Group membership](assets/regional.json) appears under World. The regional view also combines five Lebanese Christian collections whose averages lie close together. Use Detailed to see each one. Detailed ranks all 537 averages separately. Local CSV files always use the rows you supply. Neither built-in view balances the number of participants across countries.
 
 Regional changes which averages compete. It leaves the distance formula and your coordinates unchanged. In a panel with many nearby averages, a small change in the input can change their order.
 
@@ -58,5 +58,19 @@ We computed additional averages from [George Busby’s worldwide collection](htt
 
 The [1000 Genomes population codes](https://www.internationalgenome.org/cell-lines-and-dna-coriell/) identify particular sampling panels. GBR covers England and Scotland, IBS covers populations in Spain, FIN refers to samples from Finland and TSI refers to Tuscany. The corresponding averages here use screened subsets. A sample collected in one city may represent only part of a larger population.
 
+### Beta 3 sources
 
-Beta 3 adds seven group averages from [Platt et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8182888/) using the [European Variation Archive study PRJEB39630](https://www.ebi.ac.uk/ena/browser/view/PRJEB39630) ([ERZ1468073](https://www.ebi.ac.uk/ena/browser/view/ERZ1468073)). We screened for coverage, duplicates and close relatives, then projected 393 samples. The Beirut group (OLC) was sampled in the Greek Orthodox community. NLMM refers to North Lebanese Mountain Maronites. The study labels describe the sampled groups. The coordinate model and kit benchmarks are unchanged.
+We calculated group averages and plot summaries from two additions. The coordinate model and kit benchmarks are unchanged. The MIT license covers the code and documentation. The data sources retain their own terms.
+
+* **Estonian Biocentre, 629 samples.** We used the [academic research collections](https://evolbio.ut.ee/) from [Behar et al. (2010)](https://doi.org/10.1038/nature09103), [Yunusbayev et al. (2012)](https://doi.org/10.1093/molbev/msr221), [Behar et al. (2013)](https://digitalcommons.wayne.edu/humbiol_preprints/41/), [Kovacevic et al. (2014)](https://doi.org/10.1371/journal.pone.0105090), [Kushniarevich et al. (2015)](https://doi.org/10.1371/journal.pone.0135820), [Yunusbayev et al. (2015)](https://doi.org/10.1371/journal.pgen.1005068) and [Tambets et al. (2018)](https://doi.org/10.1186/s13059-018-1522-1). Tartu identifies a collection. The 12 Spanish samples from this source have no province assigned and contribute to the regional group for Spain with unspecified origin.
+* **Mount Lebanon study, 393 samples.** We used [Platt et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8182888/) from the [European Variation Archive](https://www.ebi.ac.uk/ena/browser/view/PRJEB39630) ([ERZ1468073](https://www.ebi.ac.uk/ena/browser/view/ERZ1468073)). The Beirut group (OLC) was sampled in the Greek Orthodox community. NLMM refers to North Lebanese Mountain Maronites.
+
+We screened for coverage, duplicates and close relatives. We excluded new groups with fewer than three retained samples or where removing one person moved the average by more than 0.010. We also withheld additions that differed from an existing average under the same name by more than 0.030.
+
+For 112 of the Estonian Biocentre samples, the labels below are readings of collection codes. These codes give less precise information than a documented sampling location.
+
+| Collection | Codes and panel labels |
+| --- | --- |
+| Behar et al. (2013) | GreeceCentr (Central Greece), GreeceThessaly (Thessaly), KurdJew (Kurdish Jewish), Russia_Smol (Smolensk) |
+| Kushniarevich et al. (2015) | GreecePelop (Peloponnese), Slovakia (Slovakian), Slovenian (Slovenian) |
+| Yunusbayev et al. (2015) | bashkir (Bashkir), Gagauz or gagauz (Gagauz), komi (Komi), Russia_Kostr (Kostroma), Russia_Tver (Tver) |

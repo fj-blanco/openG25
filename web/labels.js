@@ -15,10 +15,13 @@ export function overview(points,groups){
 }
 
 const aliases={
-  Lebanese_Christian_combined:"Lebanese Christian (combined)",
   Lebanese_Maronite_North_Mountains:"North Lebanese Mountain Maronites",
   Lebanese_Orthodox_Christian_Beirut:"Lebanese Christians (Beirut, OLC)",
   Turkish_Unspecified:"Turkey (region unspecified)",
+  Spanish_Tartu:"Spain (Tartu collection)",Ukrainian_Tartu:"Ukraine (Tartu collection)",
+  Lebanese_Christian_combined:"Lebanese Christian (combined)",
+  Greek_Central:"Central Greece",Greek_Thessaly:"Thessaly",
+  Serbian_Bosnia:"Serbs from Bosnia",
   Spanish_Alacant:"Spanish Alicante (Alacant)",Spanish_Castello:"Spanish Castellón",
   Spanish_Castilla_y_Leon:"Spanish Castilla y León",Spanish_Andalucia:"Spanish Andalucía",
   Spanish_Aragon:"Spanish Aragón",Spanish_Cataluna:"Spanish Cataluña",

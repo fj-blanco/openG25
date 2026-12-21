@@ -12,12 +12,12 @@ Click **Spanish** to see regions such as Galicia and the Valencian Community. Cl
 
 ## Population averages
 
-Beta 3 adds 393 samples from Armenia, Iran, Iraq, Lebanon, Syria and Turkey. The panel now includes 7,240 samples. The coordinate model is unchanged. In **Population distances**, choose the level of detail you want.
+Beta 3 adds 1,022 samples from the Estonian Biocentre and the Mount Lebanon study. The panel now includes 7,869 samples. The coordinate model is unchanged. In **Population distances**, choose the level of detail you want.
 
 | View | Averages | Download |
 | --- | ---: | --- |
-| Regional (default) | 486 | [Scaled](assets/regional_scaled.csv) · [Unscaled](assets/regional_unscaled.csv) · [Counts and coordinates](assets/regional.csv) |
-| Detailed | 515 | [Scaled](assets/modern_scaled.csv) · [Unscaled](assets/modern_unscaled.csv) · [Counts and coordinates](assets/populations.csv) |
+| Regional (default) | 507 | [Scaled](assets/regional_scaled.csv) · [Unscaled](assets/regional_unscaled.csv) · [Counts and coordinates](assets/regional.csv) |
+| Detailed | 537 | [Scaled](assets/modern_scaled.csv) · [Unscaled](assets/modern_unscaled.csv) · [Counts and coordinates](assets/populations.csv) |
 
 For example, Regional gives Catalonia one entry. Detailed gives its ten sample groups ten chances to rank near the top. Both use the same 25 coordinates for your sample. For comparisons in another tool, use the same reference file and scale for both samples.
 

@@ -1,6 +1,6 @@
 import {parseRows} from "./references.js";
 import {color,contours} from "./areas.js";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin} from "./labels.js?v=3";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin} from "./labels.js?v=3a";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -495,7 +495,7 @@ function changePanel(rows){
   people=rows;local=rows!==builtIn;
   rerank();
   $("panels").textContent=local?"Local CSV…":"References…";
-  $("panelNote").textContent=local?"Using "+rows.length+" local rows. Clear or reload to remove them.":"7,240 samples · 486 regional or 515 detailed averages.";
+  $("panelNote").textContent=local?"Using "+rows.length+" local rows. Clear or reload to remove them.":"7,869 samples · 507 regional or 537 detailed averages.";
   $("areas").parentElement.hidden=local;
   $("areas").disabled=$("disp").hidden=local;
   $("mark").textContent=local?"Local reference":"Mean";
@@ -518,7 +518,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=3",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=3a",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }
