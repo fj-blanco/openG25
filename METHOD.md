@@ -49,11 +49,34 @@ We used openG25 beta 4 to project modern genotypes, then averaged the estimates 
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
 
-We used the collection localities in the [Allen Ancient DNA Resource](https://reich.hms.harvard.edu/allen-ancient-dna-resource-aadr-downloadable-genotypes-present-day-and-ancient-dna-data) for 1000 Genomes samples. The seven remaining IBS records have no regional label. The Balearic samples share one label because the sources disagree about individual islands. A collection site can differ from a participant’s family origins.
+We used the collection localities in the [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) for 1000 Genomes samples. The seven remaining IBS records have no regional label. The Balearic samples share one label because the sources disagree about individual islands. A collection site can differ from a participant’s family origins.
 
 An individual who helped define an axis can project too far along it. For historical samples used in model development and matching donor records, we estimate a correction from marker coverage and genetic similarity. We fit the correction on other population groups. For the additional Phase 3, Busby, Tartu and Platt collections we also measure each matched donor’s own fitted contribution along the projection divided by the axis eigenvalues. We use its positive component as a lower bound on the adjustment strength, capped at 1.1. This estimate can be uncertain for small collections. For beta 4 we fitted the correction again on the historical samples and matching donor records. The additional collections keep the strength measured with beta 3. The adjustment applies only when we build the reference panel. It leaves the coordinates of new users unchanged.
 
 The scaled and unscaled files use the same labels in the same order. To convert a scaled row to unscaled values, divide each coordinate by its corresponding factor in [scale.json](assets/scale.json). The choice of export format leaves the plots and distances unchanged.
+
+## Individual samples
+
+[samples.csv](assets/samples.csv) covers the AADR genotypes we hold on the 1240K marker set. Labels, dates and quality flags come from AADR v66. The `aadr` column says whether the genotype is from v66 or v54.1. A date of 0 means present-day. We checked the 23,089 records in the v66 list in this order.
+
+| Reason to leave a record out | Records |
+| --- | ---: |
+| Ape, archaic human or reference genome | 22 |
+| AADR marks it questionable or critical, or notes a wrong file, a control or contamination | 1,522 |
+| No 1240K genotype in our copy | 6,958 |
+| Less than 40% of the core markers | 3,666 |
+| More than 0.020 from the published Global25 row with the same ID | 67 |
+| Second record of a person already in the table | 433 |
+| Present-day person far from their group, by more than 0.05 and five times the typical distance | 8 |
+| **Kept** | **10,413** |
+
+The distance rule for present-day groups is the one used for the averages. Here it needs at least five people, so smaller groups went unchecked. We did not apply it to ancient groups, where an outlier may be a migrant. Close relatives stay in the table.
+
+`pca_weight` estimates how much each person contributed to the original axes, from 0 to 1. Contributors project too far along those axes, so we subtracted that share. For the 28 Japanese samples it brings the group mean from 0.059 to 0.007 of the published one. The averages use a similar adjustment with a different estimate of its strength, and they draw on more sources. In the 22 groups with at least five people in both, the two means are a median of 0.008 apart, and 0.030 in Mayans. Groups of three or four can differ more. The three Even here sit 0.084 from our Even average.
+
+Of the people kept, 5,179 have a published row. The median distance to it is 0.0098. Many of them helped fit the model, so this checks the table and says little about new samples. The five Surui among them come out slightly worse than in beta 3, with a median of 0.0119 against 0.0095.
+
+AADR is released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Cite AADR and the study in each row. Samples from our other sources appear only in the averages, because their terms do not clearly cover coordinates for individuals.
 
 ## Plots and neighbors
 

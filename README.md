@@ -33,6 +33,12 @@ To compare against your own references, select **References…** and choose the 
 
 A small difference can change which group comes first. Check the distances to several neighbors, especially for small groups. See [methods and benchmarks](METHOD.md) for details.
 
+## Individual samples
+
+[samples.csv](assets/samples.csv) has beta 4 coordinates for 10,413 people from the [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) (AADR), 6,799 ancient and 3,614 present-day. Each row gives the AADR ID and group, country, date, source study and marker coverage. [samples_scaled.csv](assets/samples_scaled.csv) has the same people as `Group:ID` and 25 scaled values, ready to paste into Vahaduo.
+
+We left out records with low coverage, AADR quality warnings, repeated people and results that contradict published coordinates. See [filters and counts](METHOD.md#individual-samples).
+
 ## Python
 
 From a local copy of this repository, use Python 3.10 or later.
@@ -67,7 +73,6 @@ python3 -m http.server 8625 --bind 127.0.0.1
 Open [localhost](http://127.0.0.1:8625/). Keep DNA files outside the directory you serve.
 
 Python and the browser run the same WebAssembly binary. Run `python tests/smoke.py` to check the reader with artificial data. To rebuild the binary, run `./build.sh` with Zig 0.13.0.
-
 
 ## License
 
