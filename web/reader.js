@@ -50,7 +50,7 @@ async function each(stream, callback){
     }
   } finally {reader.releaseLock();}
 }
-importScripts("model.js?v=2");
+importScripts("model.js?v=4");
 let engine;
 async function run({file,files,errors}){
   if(!engine)engine=await loadModel(files);
@@ -67,7 +67,7 @@ async function run({file,files,errors}){
     if(checksum!==undefined)for(const byte of chunk)hash=(hash>>>8)^crc[(hash^byte)&255];
     for(let i=0;i<chunk.length;i+=65536){
       const part=chunk.subarray(i,i+65536);
-      mem.set(part,api.address(4));api.feed(part.length);
+      mem.set(part,api.address(5));api.feed(part.length);
     }
     const p=size?86+Math.floor(n/size*7):86;
     if(p>last||n>=nextReport){
@@ -80,7 +80,7 @@ async function run({file,files,errors}){
   status("Solving for 25 coordinates",94);
   const code=api.finish();
   const unpack=i=>[...new Float64Array(mem.buffer,api.address(i),api.length(i)/8)];
-  const stats=unpack(6), coordinates=unpack(5);
+  const stats=unpack(7), coordinates=unpack(6);
   api.clear();
   if(code)stop(errors[code]+" ("+stats[2].toLocaleString("en")+" core SNPs)");
   if(!coordinates.every(Number.isFinite))stop("The projection is unstable.");

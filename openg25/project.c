@@ -23,10 +23,16 @@ typedef struct {
     float scale[(M+127)/128][9];
     int16_t centre[M][9];
 } Centre;
+typedef struct {
+    u32 tag,length,kits,pad;
+    float scale[(P+31)/32][25];
+    int8_t effect[P][25];
+} Gaps;
 typedef struct { float (*scale)[25]; int8_t (*data)[25]; } Local;
 static Map map;
 static u8 arrays[88494300] __attribute__((aligned(8)));
 static u8 local[82182960] __attribute__((aligned(8)));
+static Gaps gaps;
 static double factors[K][3][25];
 static Local ld[K], delta[K][5];
 static float (*anchor[K])[5];
@@ -39,12 +45,12 @@ void *memset(void *p,int c,size_t n){u8 *x=p;while(n--)*x++=c;return p;}
 void *memcpy(void *p,const void *q,size_t n){u8 *x=p;const u8 *y=q;while(n--)*x++=*y++;return p;}
 
 API(address) void *address(int index){
-    void *p[]={&map,arrays,local,factors,buffer,result,stats};
-    return index>=0&&index<7?p[index]:NULL;
+    void *p[]={&map,arrays,local,factors,&gaps,buffer,result,stats};
+    return index>=0&&index<8?p[index]:NULL;
 }
 API(length) u32 length(int index){
-    u32 sizes[]={sizeof(map),sizeof(arrays),sizeof(local),sizeof(factors),sizeof(buffer),sizeof(result),sizeof(stats)};
-    return index>=0&&index<7?sizes[index]:0;
+    u32 sizes[]={sizeof(map),sizeof(arrays),sizeof(local),sizeof(factors),sizeof(gaps),sizeof(buffer),sizeof(result),sizeof(stats)};
+    return index>=0&&index<8?sizes[index]:0;
 }
 static u32 slot(u32 rs){
     u32 j=(rs*2654435761u)>>(32-21);
@@ -61,7 +67,8 @@ API(start) int start(void){
     if(ready)return 1;
     Centre *c=(void *)arrays;
     if(map.tag!=0x3147504f||map.length!=M||map.native!=P||map.kits!=K||
-       c->tag!=0x3141444c||c->length!=M||c->kits!=K)return 0;
+       c->tag!=0x3141444c||c->length!=M||c->kits!=K||
+       gaps.tag!=0x31504147||gaps.length!=P)return 0;
     u32 count=0;
     for(u32 i=0;i<M;i++){
         Site s=map.sites[i];
@@ -202,13 +209,14 @@ static double mag(double x){return x<0?-x:x;}
 static int project(int k){
     double gain[25][50]={0},rhs[50],y[25],v[25],p[25],n[25];
     memcpy(rhs,map.bias,sizeof(rhs));
-    u32 r=0;
+    u32 r=0,seen_native=0;
     for(u32 i=0;i<M;i++){
         Site *s=map.sites+i;
         if(!(s->flags&NATIVE))continue;
         float w[76];for(int c=0;c<76;c++)w[c]=map.scale[r/128][c]*map.weights[r][c];
         r++;
         int missing=calls[i]>=3;
+        seen_native+=!missing;
         double z=missing?w[50]:(calls[i]-(double)s->mean)*s->inv;
         for(int c=0;c<50;c++)rhs[c]+=z*w[c];
         if(missing)for(int j=0;j<25;j++)for(int c=0;c<50;c++)gain[j][c]+=(double)w[51+j]*w[c];
@@ -234,6 +242,7 @@ static int project(int k){
         for(int j=i+1;j<25;j++)z-=h[i][j]*y[j];
         y[i]=z/h[i][i];
     }
+    double once[25];
     for(int step=0;step<300;step++){
         double dot=0,norm=0,change=0;
         for(int i=0;i<25;i++){
@@ -249,10 +258,27 @@ static int project(int k){
             if(!(mag(z)<2))return 0;
             change+=mag(y[i]-z);y[i]=z;
         }
+        if(!step)memcpy(once,y,sizeof(once));
         if(change<1e-10)break;
         if(step==299)return 0;
     }
-    memcpy(result,y,sizeof(result));
+    // Apply the size correction once, unless the file covers too few core markers.
+    memcpy(result,seen_native>=.2*P?once:y,sizeof(result));
+
+    // Compare each call with the one expected from the point above. The average
+    // disagreement estimates the shift for ancestries missing from the first fit.
+    double shift[25]={0};
+    r=0;
+    for(u32 i=0;i<M;i++){
+        Site *s=map.sites+i;
+        if(!(s->flags&NATIVE))continue;
+        u32 q=r++;
+        if(calls[i]>=3)continue;
+        double z=(calls[i]-(double)s->mean)*s->inv;
+        for(int j=0;j<26;j++)z-=(j?y[j-1]:1)*(map.scale[q/128][50+j]*map.weights[q][50+j]);
+        for(int j=0;j<25;j++)shift[j]+=z*(gaps.scale[q/32][j]*gaps.effect[q][j]);
+    }
+    for(int j=0;j<25;j++)result[j]+=shift[j]/seen_native;
     if(k<0||!ld[k].data)return 1;
 
     // Add local marker predictions after removing the shared ancestry signal.

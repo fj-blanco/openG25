@@ -1,6 +1,6 @@
 # Reading the results
 
-The model estimates a point on 25 scaled axes. It matches autosomal markers by rsID, checks both strands and uses positions for some build 37 records. It solves a masked projection on 299,820 core markers. For selected arrays, the model uses nearby correlated variants to estimate part of the missing signal.
+The model estimates a point on 25 scaled axes. It matches autosomal markers by rsID, checks both strands and uses positions for some build 37 records. It solves a masked projection on 299,820 core markers, then adds a correction from the calls that projection fails to explain. For selected arrays, the model uses nearby correlated variants to estimate part of the missing signal.
 
 The reader accepts 23andMe, FamilyTreeDNA, MyHeritage and AncestryDNA layouts. It suggests a chip version from the marker list. Several companies use closely related arrays, so the version can be ambiguous.
 
@@ -12,17 +12,40 @@ We measured Euclidean distance to published scaled Global25 coordinates across a
 
 | Input | People | Median | P95 |
 | --- | ---: | ---: | ---: |
-| Dense, available markers | 446 | 0.01047 | 0.01343 |
-| 23andMe v5, simulated | 446 | 0.01552 | 0.02163 |
-| GSA, measured against genome targets | 66 | 0.01340 | 0.01877 |
+| Dense, available markers | 446 | 0.01042 | 0.01322 |
+| 23andMe v5, simulated | 446 | 0.01553 | 0.02112 |
+| GSA, measured against genome targets | 66 | 0.01337 | 0.01830 |
 
 The nine studies include 219 people from northern Lebanon. The 66 Ukrainian arrays repeat people from the larger comparison. Chip simulations remove markers from existing files. Each study stays outside the fit of its kit correction factors. These development results describe groups. They cannot give an error bar for your file.
 
-The kit estimate targets a dense genome. Against published chip coordinates for a separate 89 Manchu samples, the median was 0.01120 and P95 was 0.01335. On that comparison the correction raised median error from 0.00990.
+The kit estimate targets a dense genome. Against published chip coordinates for a separate 89 Manchu samples, the median was 0.01132 and P95 was 0.01419. On that comparison the kit correction raised median error from 0.00973.
+
+### Beta 4
+
+The first projection comes from beta 3. From it we predict each core call and average the differences between observed and predicted calls. A fitted table of 299,820 markers by 25 axes turns that average into a shift. We fitted the table on public samples with published coordinates, holding out whole studies to choose its settings. We then lowered one setting because the value those tests preferred raised squared error in Greenlanders by 80%. Beta 4 also applies the size correction once, where beta 3 repeated it until it settled. Files covering less than 20% of the core markers keep the repeated version.
+
+Before the final comparison we wrote down what would count as an improvement. We then scored 47 people from 18 populations once.
+
+| Final comparison | People | Beta 3 median | Beta 4 median | Squared error | Closer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All | 47 | 0.0074 | 0.0068 | −7% | 36 |
+| Europeans | 12 | 0.0054 | 0.0051 | −10% | 10 |
+| Not used to fit beta 3 | 16 | 0.0070 | 0.0069 | −3% | 11 |
+
+The sample is small. Resampling populations gives a range of −15% to +4% for the overall change in squared error. Beta 3 had seen 31 of the 47 during fitting, and 13 more belonged to groups we had already used to follow progress. The other three entered the final table by mistake, so we scored them with a version fitted without their study.
+
+Known losses, in squared error over people with published coordinates
+
+* 18 Greenlanders, +32%. The median goes from 0.0068 to 0.0078.
+* 3 Surui, +40%. The median goes from 0.0092 to 0.0110.
+* 7 Igorot, +3%.
+* 89 Manchu on GSA, with the kit correction, +5%.
+
+Across the 150 people in the seven original studies, squared error fell 2% but the median rose from 0.0073 to 0.0082. In simulations of 14 consumer arrays on the 446 people, squared error fell between 1.3% and 2.4%.
 
 ## Population averages
 
-We used openG25 to project modern genotypes, then averaged the estimates within each named group. The panel covers 537 detailed groups, including 128 in the Europe views. The CSV files contain these estimates. Some samples also contributed to model development.
+We used openG25 beta 3 to project modern genotypes, then averaged the estimates within each named group. The panel covers 537 detailed groups, including 128 in the Europe views. The CSV files contain these estimates. Some samples also contributed to model development.
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
 
@@ -60,7 +83,7 @@ The [1000 Genomes population codes](https://www.internationalgenome.org/cell-lin
 
 ### Beta 3 sources
 
-We calculated group averages and plot summaries from two additions. The coordinate model and kit benchmarks are unchanged. The MIT license covers the code and documentation. The data sources retain their own terms.
+We calculated group averages and plot summaries from two additions. Beta 4 keeps the same averages. The MIT license covers the code and documentation. The data sources retain their own terms.
 
 * **Estonian Biocentre, 629 samples.** We used the [academic research collections](https://evolbio.ut.ee/) from [Behar et al. (2010)](https://doi.org/10.1038/nature09103), [Yunusbayev et al. (2012)](https://doi.org/10.1093/molbev/msr221), [Behar et al. (2013)](https://digitalcommons.wayne.edu/humbiol_preprints/41/), [Kovacevic et al. (2014)](https://doi.org/10.1371/journal.pone.0105090), [Kushniarevich et al. (2015)](https://doi.org/10.1371/journal.pone.0135820), [Yunusbayev et al. (2015)](https://doi.org/10.1371/journal.pgen.1005068) and [Tambets et al. (2018)](https://doi.org/10.1186/s13059-018-1522-1). Tartu identifies a collection. The 12 Spanish samples from this source have no province assigned and contribute to the regional group for Spain with unspecified origin.
 * **Mount Lebanon study, 393 samples.** We used [Platt et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8182888/) from the [European Variation Archive](https://www.ebi.ac.uk/ena/browser/view/PRJEB39630) ([ERZ1468073](https://www.ebi.ac.uk/ena/browser/view/ERZ1468073)). The Beirut group (OLC) was sampled in the Greek Orthodox community. NLMM refers to North Lebanese Mountain Maronites.

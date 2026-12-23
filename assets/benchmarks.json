@@ -5,8 +5,8 @@
       "benchmark": {
         "n": 446,
         "source": "dense",
-        "median": 0.01047,
-        "p95": 0.013428
+        "median": 0.010423,
+        "p95": 0.013217
       }
     },
     {
@@ -14,8 +14,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.015646,
-        "p95": 0.021609
+        "median": 0.015606,
+        "p95": 0.020905
       }
     },
     {
@@ -23,8 +23,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.010518,
-        "p95": 0.013426
+        "median": 0.010422,
+        "p95": 0.013305
       }
     },
     {
@@ -32,8 +32,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.013791,
-        "p95": 0.018962
+        "median": 0.013835,
+        "p95": 0.018678
       }
     },
     {
@@ -41,8 +41,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.011406,
-        "p95": 0.01479
+        "median": 0.011302,
+        "p95": 0.014492
       }
     },
     {
@@ -50,8 +50,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.010528,
-        "p95": 0.013355
+        "median": 0.01043,
+        "p95": 0.013265
       }
     },
     {
@@ -59,8 +59,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.013811,
-        "p95": 0.018911
+        "median": 0.013833,
+        "p95": 0.018705
       }
     },
     {
@@ -68,8 +68,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.013829,
-        "p95": 0.018924
+        "median": 0.013809,
+        "p95": 0.018693
       }
     },
     {
@@ -77,8 +77,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.010445,
-        "p95": 0.013599
+        "median": 0.010464,
+        "p95": 0.013476
       }
     },
     {
@@ -86,8 +86,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.010558,
-        "p95": 0.013577
+        "median": 0.010436,
+        "p95": 0.013409
       }
     },
     {
@@ -95,8 +95,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.010875,
-        "p95": 0.013804
+        "median": 0.010843,
+        "p95": 0.013823
       }
     },
     {
@@ -104,8 +104,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.015517,
-        "p95": 0.021626
+        "median": 0.015527,
+        "p95": 0.021122
       }
     },
     {
@@ -113,8 +113,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.010659,
-        "p95": 0.013757
+        "median": 0.010616,
+        "p95": 0.013544
       }
     },
     {
@@ -122,8 +122,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.010682,
-        "p95": 0.013787
+        "median": 0.010553,
+        "p95": 0.013548
       }
     },
     {
@@ -131,8 +131,8 @@
       "benchmark": {
         "n": 446,
         "source": "simulated",
-        "median": 0.010746,
-        "p95": 0.013976
+        "median": 0.010671,
+        "p95": 0.013698
       }
     },
     {
@@ -140,8 +140,8 @@
       "benchmark": {
         "n": 66,
         "source": "measured",
-        "median": 0.013399,
-        "p95": 0.018766
+        "median": 0.013369,
+        "p95": 0.018301
       }
     },
     {
@@ -152,7 +152,8 @@
     "map.gz",
     "arrays.gz",
     "local.gz",
-    "factors.bin"
+    "factors.bin",
+    "gaps.gz"
   ],
   "errors": [
     "",

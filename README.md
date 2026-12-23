@@ -4,7 +4,15 @@ openG25 estimates 25 genetic coordinates from a raw autosomal DNA file. The coor
 
 [Try openG25 in your browser](https://fj-blanco.github.io/openG25/). Choose **Try an example** to explore the plots without a DNA file. For your own data, drop a text file, a gzip file or a ZIP containing one raw file. Select **Scaled** or **Unscaled** before you copy the row or save a CSV.
 
-The browser downloads the same model for everyone, about 196 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
+The browser downloads the same model for everyone, about 204 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
+
+## What changed in beta 4
+
+Beta 4 adds a second estimate to the projection, fitted on public samples from groups the first model covers poorly. On 47 people set aside before the final comparison, 36 moved closer to their published coordinates. Ten of the twelve Europeans did. Total squared error fell 7% overall and 10% in Europeans.
+
+It gets worse for some groups. Squared error rose 32% in 18 Greenlanders and 40% in three Surui. In both cases the typical distance stays below 0.012. [Full figures and limits](METHOD.md#beta-4).
+
+The population averages are the same as in beta 3. To go back to beta 3, use commit [9313aa3](https://github.com/fj-blanco/openG25/tree/9313aa35159024812484fbf513bd0320c7c53f51).
 
 ## Reading the plot
 
@@ -12,7 +20,7 @@ Click **Spanish** to see regions such as Galicia and the Valencian Community. Cl
 
 ## Population averages
 
-Beta 3 adds 1,022 samples from the Estonian Biocentre and the Mount Lebanon study. The panel now includes 7,869 samples. The coordinate model is unchanged. In **Population distances**, choose the level of detail you want.
+The panel includes 7,869 samples. In **Population distances**, choose the level of detail you want.
 
 | View | Averages | Download |
 | --- | ---: | --- |

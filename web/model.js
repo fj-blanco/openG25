@@ -112,7 +112,7 @@ function streamOf(parts){
 async function loadModel(files){
   status("Starting the projection engine",0);
   const [wasm,raw,cache]=await Promise.all([
-    smallFile("openg25/project.wasm"),smallFile("assets/blocks.json"),
+    smallFile("openg25/project.wasm?v=4"),smallFile("assets/blocks.json?v=4"),
     optionalStore(()=>caches.open("openG25-model-1"))
   ]);
   const manifest=JSON.parse(new TextDecoder().decode(raw));

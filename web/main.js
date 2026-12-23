@@ -346,7 +346,7 @@ function stopWorker(){
   clearInterval(timer);
   worker?.terminate();worker=null;prepared=false;
   $("prepare").disabled=!info;
-  $("modelState").textContent="First download · 196 MiB";
+  $("modelState").textContent="First download · 204 MiB";
 }
 function reset(){
   stopWorker();sample=null;demo=false;
@@ -411,7 +411,7 @@ function start(file){
   let last=performance.now(),reading=prepared;
   const started=last;
   try{
-    worker??=new Worker("web/reader.js?v=2");
+    worker??=new Worker("web/reader.js?v=4");
     const current=worker;
     prepared=false;
     const active=()=>current===worker;
@@ -518,7 +518,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=3a",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=4",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }

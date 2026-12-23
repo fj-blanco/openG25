@@ -8,11 +8,11 @@
 <title>openG25</title>
 <link rel="icon" href="web/helix.svg">
 <link rel="stylesheet" href="web/screen.css?v=2">
-<script type="module" src="web/main.js?v=3a"></script>
+<script type="module" src="web/main.js?v=4"></script>
 </head>
 <body>
 <main id="window">
-<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>Beta 3</strong>
+<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>Beta 4</strong>
 <button data-info="help" title="Help" aria-label="Help">?</button><button id="maximize" title="Expand window" aria-label="Expand window">□</button><button id="reset" title="Clear sample" aria-label="Clear sample">×</button></header>
 <nav aria-label="Workbench">
 <button id="open"><u>F</u>ile…</button><button data-info="results"><u>B</u>enchmarks</button><button data-info="about"><u>M</u>ethod</button><button data-info="privacy"><u>P</u>rivacy</button><button data-info="help"><u>H</u>elp</button>
@@ -27,7 +27,7 @@
 <button id="choose" class="primary">Open raw file…</button>
 <button id="demo">Try an example</button>
 <p>23andMe, FamilyTreeDNA, MyHeritage, AncestryDNA and dense genotype files.</p>
-<div class="model"><small id="modelState">First download · 196 MiB</small>
+<div class="model"><small id="modelState">First download · 204 MiB</small>
 <button id="prepare" disabled>Load model first</button></div>
 </div>
 <div id="loading" hidden>
@@ -93,7 +93,7 @@
 <p>Use four columns (rsID, chromosome, position, genotype) or separate the two alleles into five columns. Save letters such as AG, with tabs, spaces or commas. For a single-sample VCF, include diploid GT calls at reference and variant sites. A variants-only VCF can bias the result.</p>
 <p>The limit is 512 MiB after decompression. You need at least 50,000 matched core SNPs. If you opened this page inside another app, try opening the link directly in Safari, Chrome or Firefox.</p>
 <h2>First download</h2>
-<p>The model is 196 MiB. On a slow connection this can take several minutes. Choose <b>Load model first</b> to finish downloading before you select a file. Keep this tab open. If interrupted, try again. When storage is available, the browser reuses verified parts of the model.</p>
+<p>The model is 204 MiB. On a slow connection this can take several minutes. Choose <b>Load model first</b> to finish downloading before you select a file. Keep this tab open. If interrupted, try again. When storage is available, the browser reuses verified parts of the model.</p>
 <p>If the browser runs out of memory, close other tabs or try a computer. If a ZIP does not open, extract the file and choose the text file inside.</p>
 <h2>Read the plot</h2>
 <p>Click a population to see its regions. Zoom with the mouse wheel, pinch or use + and −. Drag to pan. Fit restores the full view. Search for a region to jump straight to it. Zooming changes the labels and points on the plot. Choose Regional or Detailed in Population distances. The Regional list combines related local samples into one average. Detailed ranks each sample group separately. Zooming has no effect on the ranking.</p>
@@ -101,7 +101,7 @@
 </article>
 <article id="about" hidden>
 <h2>How openG25 works</h2>
-<p>openG25 estimates a position on 25 scaled genetic axes. We fitted the projection using public genotype panels and published Global25 coordinates. Missing core markers enter a joint least-squares calculation. On selected sparse arrays, nearby correlated markers help estimate the missing signal.</p>
+<p>openG25 estimates a position on 25 scaled genetic axes. We fitted the projection using public genotype panels and published Global25 coordinates. Missing core markers enter a joint least-squares calculation. A second step corrects the position using the calls that the first one fails to explain. On selected sparse arrays, nearby correlated markers help estimate the missing signal.</p>
 <p>The reader matches autosomal rsIDs and checks alleles on either strand. Files that declare build 37 can also use positions. The closest marker list gives a suggested chip version. Companies sometimes use almost identical lists.</p>
 <h2>Reference panel</h2>
 <p>We projected modern samples with openG25 and averaged them by population. For samples that helped train the model, we adjusted the estimates to account for their influence on the axes. This adjustment only affects the references.</p>
@@ -116,7 +116,8 @@
 <p>We measured the straight-line distance to published scaled Global25 coordinates in 25 dimensions. Smaller is better. Half the distances fall below the median and 95% fall below P95.</p>
 <p>Dense uses the available markers for 446 people in nine studies. The chip simulations keep only the markers on each array. We left each study out when fitting its kit correction factors. The GSA row compares 66 physical Ukrainian arrays with genome targets for the same people in the comparison.</p>
 <div class="sunken"><table><thead><tr><th>Input</th><th>n</th><th>Median</th><th>P95</th></tr></thead><tbody id="metrics"></tbody></table></div>
-<p>The kit correction estimates what a dense genome would give. Published coordinates made from a chip can differ. In a separate comparison with 89 Manchu GSA chip targets, the median was 0.01120 and P95 was 0.01335.</p>
+<p>The kit correction estimates what a dense genome would give. Published coordinates made from a chip can differ. In a separate comparison with 89 Manchu GSA chip targets, the median was 0.01132 and P95 was 0.01419.</p>
+<p>Beta 4 lowers squared error in most groups we tested and raises it in Greenlanders and Surui. <a href="https://github.com/fj-blanco/openG25/blob/main/METHOD.md#beta-4" target="_blank" rel="noopener noreferrer">Details</a>.</p>
 <p>These are development benchmarks. Northern Lebanon accounts for 219 of the 446 people. The mix of populations, file quality and processing can all affect the result. A chip median cannot tell you the error for one person.</p>
 </article>
 <article id="privacy" hidden>
