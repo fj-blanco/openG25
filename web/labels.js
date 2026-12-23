@@ -36,7 +36,7 @@ const aliases={
   Mongol_Inner_Mongolia_combined:"Mongol (Inner Mongolia)",Japanese_combined:"Japanese",
   Dai_combined:"Dai",Yoruba_combined:"Yoruba",Fulani_Ziniare:"Fulani Ziniaré",
   Italian_Tuscany_TSI:"Italian Tuscany (TSI)",Basque_French:"Basque (France)",Basque_Spanish:"Basque (Spain)",
-  German_Tartu:"German (Tartu)",French_South:"Southern France",
+  French_South:"Southern France",
   Mexican_Los_Angeles:"Mexican ancestry (Los Angeles)",Colombian_Medellin:"Colombian (Medellín)"
 };
 export function longName(s){return Object.hasOwn(aliases,s)?aliases[s]:s.replace(/_/g," ");}

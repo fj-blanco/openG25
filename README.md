@@ -12,7 +12,7 @@ Beta 4 adds a second estimate to the projection, fitted on public samples from g
 
 It gets worse for some groups. Squared error rose 32% in 18 Greenlanders and 40% in three Surui. In both cases the typical distance stays below 0.012. [Full figures and limits](METHOD.md#beta-4).
 
-The population averages are the same as in beta 3. To go back to beta 3, use commit [9313aa3](https://github.com/fj-blanco/openG25/tree/9313aa35159024812484fbf513bd0320c7c53f51).
+The population averages and plots also use beta 4, without 30 samples that sat far from their groups. [What we removed](METHOD.md#samples-we-removed). To go back to beta 3, use commit [9313aa3](https://github.com/fj-blanco/openG25/tree/9313aa35159024812484fbf513bd0320c7c53f51).
 
 ## Reading the plot
 
@@ -20,12 +20,12 @@ Click **Spanish** to see regions such as Galicia and the Valencian Community. Cl
 
 ## Population averages
 
-The panel includes 7,869 samples. In **Population distances**, choose the level of detail you want.
+The panel includes 7,839 samples. In **Population distances**, choose the level of detail you want.
 
 | View | Averages | Download |
 | --- | ---: | --- |
 | Regional (default) | 507 | [Scaled](assets/regional_scaled.csv) · [Unscaled](assets/regional_unscaled.csv) · [Counts and coordinates](assets/regional.csv) |
-| Detailed | 537 | [Scaled](assets/modern_scaled.csv) · [Unscaled](assets/modern_unscaled.csv) · [Counts and coordinates](assets/populations.csv) |
+| Detailed | 536 | [Scaled](assets/modern_scaled.csv) · [Unscaled](assets/modern_unscaled.csv) · [Counts and coordinates](assets/populations.csv) |
 
 For example, Regional gives Catalonia one entry. Detailed gives its ten sample groups ten chances to rank near the top. Both use the same 25 coordinates for your sample. For comparisons in another tool, use the same reference file and scale for both samples.
 

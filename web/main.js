@@ -1,6 +1,6 @@
 import {parseRows} from "./references.js";
 import {color,contours} from "./areas.js";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=4b";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=4c";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -209,7 +209,7 @@ function draw(){
   allPoints=points;
   drawn=points
     .filter(p=>p.px>=left&&p.px<=right&&p.py>=top&&p.py<=bottom);
-  const priority=["Basque","Spanish","French","Italian","Russian","Greek","Finnish","Ukrainian","Han","Greenlander","Lebanese","Madagascar","Puerto_Rican","Colombian_Medellin","Peruvian_Lima","Portuguese","Spanish_Alacant","Danish","Welsh","Irish","German","German_Tartu","Scottish","Spanish_Catalonia","Spanish_Valencian_Community","Polish","Ukrainian_Lviv","English","Dutch","Spanish_Galicia","Spanish_Cantabria","Spanish_Castilla_y_Leon","Swedish","Sardinian","Italian_Tuscany","English_Cornwall","Czech","Greek_Central_Macedonia","Basque_Spanish","Finnish_East","French_Brittany","Russian_Ryazan","Serbian","Spanish_Valencia","Orcadian","French_South","Estonian","Maltese","Yoruba","Papuan","Japanese","Korean","Gujarati","Mayan","Somali_Kenya","Moroccan","Mongol","Han_Guangdong","Koryak","Lebanese_Christian","Tibetan","Mende_Sierra_Leone"];
+  const priority=["Basque","Spanish","French","Italian","Russian","Greek","Finnish","Ukrainian","Han","Greenlander","Emirati","Lebanese","Madagascar","Puerto_Rican","Colombian_Medellin","Peruvian_Lima","Portuguese","Spanish_Alacant","Danish","Welsh","Irish","German_Busby","Scottish","Spanish_Catalonia","Spanish_Valencian_Community","Polish","Ukrainian_Lviv","English","Dutch","Spanish_Galicia","Spanish_Cantabria","Spanish_Castilla_y_Leon","Swedish","Sardinian","Italian_Tuscany","English_Cornwall","Czech","Greek_Central_Macedonia","Basque_Spanish","Finnish_East","French_Brittany","Russian_Ryazan","Serbian","Spanish_Valencia","Orcadian","French_South","Estonian","Maltese","Yoruba","Papuan","Japanese","Korean","Gujarati","Mayan","Somali_Kenya","Moroccan","Mongol","Han_Guangdong","Koryak","Lebanese_Christian","Tibetan","Mende_Sierra_Leone"];
   function importance(p){
     if(p.user)return 1e5;
     if(p.name===selected)return 1e4;
@@ -527,7 +527,7 @@ function changePanel(rows){
   people=rows;local=rows!==builtIn;
   rerank();
   $("panels").textContent=local?"Local CSV…":"References…";
-  $("panelNote").textContent=local?"Using "+rows.length+" local rows. Clear or reload to remove them.":"7,869 samples · 507 regional or 537 detailed averages.";
+  $("panelNote").textContent=local?"Using "+rows.length+" local rows. Clear or reload to remove them.":"7,839 samples · 507 regional or 536 detailed averages.";
   $("areas").parentElement.hidden=$("ancient").parentElement.hidden=local;
   $("areas").disabled=$("disp").hidden=local;
   $("mark").textContent=local?"Local reference":"Mean";
@@ -550,7 +550,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=4b",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=4c",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }

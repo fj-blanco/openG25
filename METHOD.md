@@ -45,13 +45,13 @@ Across the 150 people in the seven original studies, squared error fell 2% but t
 
 ## Population averages
 
-We used openG25 beta 3 to project modern genotypes, then averaged the estimates within each named group. The panel covers 537 detailed groups, including 128 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
+We used openG25 beta 4 to project modern genotypes, then averaged the estimates within each named group. The panel covers 536 detailed groups, including 127 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
 
 We used the collection localities in the [Allen Ancient DNA Resource](https://reich.hms.harvard.edu/allen-ancient-dna-resource-aadr-downloadable-genotypes-present-day-and-ancient-dna-data) for 1000 Genomes samples. The seven remaining IBS records have no regional label. The Balearic samples share one label because the sources disagree about individual islands. A collection site can differ from a participant’s family origins.
 
-An individual who helped define an axis can project too far along it. For historical samples used in model development and matching donor records, we estimate a correction from marker coverage and genetic similarity. We fit the correction on other population groups. For the additional Phase 3, Busby, Tartu and Platt collections we also measure each matched donor’s own fitted contribution along the projection divided by the axis eigenvalues. We use its positive component as a lower bound on the adjustment strength, capped at 1.1. This estimate can be uncertain for small collections. The adjustment applies only when we build the reference panel. It leaves the coordinates of new users unchanged.
+An individual who helped define an axis can project too far along it. For historical samples used in model development and matching donor records, we estimate a correction from marker coverage and genetic similarity. We fit the correction on other population groups. For the additional Phase 3, Busby, Tartu and Platt collections we also measure each matched donor’s own fitted contribution along the projection divided by the axis eigenvalues. We use its positive component as a lower bound on the adjustment strength, capped at 1.1. This estimate can be uncertain for small collections. For beta 4 we fitted the correction again on the historical samples and matching donor records. The additional collections keep the strength measured with beta 3. The adjustment applies only when we build the reference panel. It leaves the coordinates of new users unchanged.
 
 The scaled and unscaled files use the same labels in the same order. To convert a scaled row to unscaled values, divide each coordinate by its corresponding factor in [scale.json](assets/scale.json). The choice of export format leaves the plots and distances unchanged.
 
@@ -63,17 +63,41 @@ The other views use principal components of the scaled openG25 averages in each 
 
 The South Europe axes come from regional averages. Catalonia therefore counts once, although the panel has ten Catalan groups.
 
+### Averages in beta 4
+
+The model changed and we removed 30 samples. For the 462 groups that also have published individuals, the median distance between our average and the published one went from 0.0061 to 0.0054, and total squared error fell 16%. In the 109 European groups the median went from 0.0052 to 0.0051 and squared error fell 11%. Many of these samples helped fit the model, so this checks consistency and says little about new people.
+
+Most averages move by about 0.001. Apart from groups that lost a sample, Luo, Hadza, Mlabri, Mari, Htin Mal, Surui and Ket move by more than 0.010, all toward the published values. Averages for Yukagir, Koryak, Nganasan, Greenlanders, Scottish and Norwegian end up slightly farther away. The nearest neighbor changes for 53 of the 536 groups.
+
+### Samples we removed
+
+Sixteen people in 13 groups sat far from the rest of their group. One such person can move a small average and stretch its ellipse across the plot. We removed anyone more than 0.05 from the group median on the 25 axes and more than five times as far as the typical member. The same rule ran on every group.
+
+| Group | Removed |
+| --- | ---: |
+| Armenian | 3 |
+| Tunisian (Douz) | 2 |
+| Chuvash, Georgian, Lebanese Maronite (Zgharta), Romanian, Selkup, Sudan Bataheen, Sudan Copt, Sudan Hadendowa, Sudan Shaigia, Tunisian Berber (Matmata), Ukrainian (Zhytomyr) | 1 each |
+
+These people may well have mixed or different ancestry. The published coordinates for the Lebanese, Ukrainian and Tunisian samples sit in the same unusual places, so the projection is not the cause.
+
+We also dropped the German (Tartu) collection of 14 samples. About half fall among eastern Europeans, and their average described neither half.
+
+Groups such as Greenlanders, Emiratis, Khomani, Kababish and Mexicans from Los Angeles keep wide ellipses because their members vary a lot in ancestry.
+
 ### Ancient genomes
 
-The ancient averages come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected them with beta 4 onto the modern axes. The modern averages still come from beta 3. In a check on 400 modern people, moving to beta 4 shifted the means of groups with three or more of them by less than 0.001 on every plot. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
+The ancient averages come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected them with beta 4 onto the modern axes. The modern averages use beta 4 too. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
 
 The six period colors follow the archaeological label of each group, so the same period starts at different dates in different regions. Foragers include late hunter-gatherers such as the Jomon. Roman era and later groups everything from the first century CE on, except groups with an Iron Age label.
+
+The axes describe variation among living Europeans, so an ancient group can land beside a modern one it hardly resembles. Yamnaya plots 0.013 from the eastern Finnish average, but the distance is 0.129 on all 25 axes. Corded Ware and Sintashta stay 0.063 and 0.056 from their nearest modern average, Norwegian. Averaging the published Global25 rows of the same genomes puts each of the three within 0.6% of the plot width of the position shown.
 
 Most of these genomes also helped train the model. Treat their positions as a description of the panel, not as a test of accuracy. Partial coverage adds noise, so small gaps between ancient groups mean little.
 
 The plot starts with broad labels. Zooming shows regions and then local groups. Basque references stay separate from the Spanish and French overview points.
 
-The Regional distance table combines selected localities and collections, weighting each by sample count. Each person contributes once. For example, the 83 samples from ten Catalan groups form one average and the 36 samples from three Valencian groups form another. [Group membership](assets/regional.json) appears under World. The regional view also combines five Lebanese Christian collections whose averages lie close together. Use Detailed to see each one. Detailed ranks all 537 averages separately. Local CSV files always use the rows you supply. Neither built-in view balances the number of participants across countries.
+The Regional distance table combines selected localities and collections, weighting each by sample count. Each person contributes once. For example, the 83 samples from ten Catalan groups form one average and the 36 samples from three Valencian groups form another. [Group membership](assets/regional.json) appears under World. The regional view also combines five Lebanese Christian collections whose averages lie close together. Use Detailed to see each one. Detailed ranks all 536 averages separately. Local CSV files always use the rows you supply. Neither built-in view balances the number of participants across countries.
 
 Regional changes which averages compete. It leaves the distance formula and your coordinates unchanged. In a panel with many nearby averages, a small change in the input can change their order.
 
@@ -93,9 +117,9 @@ The [1000 Genomes population codes](https://www.internationalgenome.org/cell-lin
 
 ### Beta 3 sources
 
-We calculated group averages and plot summaries from two additions. Beta 4 keeps the same averages. The MIT license covers the code and documentation. The data sources retain their own terms.
+We calculated group averages and plot summaries from two additions. Beta 4 projects them again and leaves out six Estonian Biocentre samples. The MIT license covers the code and documentation. The data sources retain their own terms.
 
-* **Estonian Biocentre, 629 samples.** We used the [academic research collections](https://evolbio.ut.ee/) from [Behar et al. (2010)](https://doi.org/10.1038/nature09103), [Yunusbayev et al. (2012)](https://doi.org/10.1093/molbev/msr221), [Behar et al. (2013)](https://digitalcommons.wayne.edu/humbiol_preprints/41/), [Kovacevic et al. (2014)](https://doi.org/10.1371/journal.pone.0105090), [Kushniarevich et al. (2015)](https://doi.org/10.1371/journal.pone.0135820), [Yunusbayev et al. (2015)](https://doi.org/10.1371/journal.pgen.1005068) and [Tambets et al. (2018)](https://doi.org/10.1186/s13059-018-1522-1). Tartu identifies a collection. The 12 Spanish samples from this source have no province assigned and contribute to the regional group for Spain with unspecified origin.
+* **Estonian Biocentre, 623 samples.** We used the [academic research collections](https://evolbio.ut.ee/) from [Behar et al. (2010)](https://doi.org/10.1038/nature09103), [Yunusbayev et al. (2012)](https://doi.org/10.1093/molbev/msr221), [Behar et al. (2013)](https://digitalcommons.wayne.edu/humbiol_preprints/41/), [Kovacevic et al. (2014)](https://doi.org/10.1371/journal.pone.0105090), [Kushniarevich et al. (2015)](https://doi.org/10.1371/journal.pone.0135820), [Yunusbayev et al. (2015)](https://doi.org/10.1371/journal.pgen.1005068) and [Tambets et al. (2018)](https://doi.org/10.1186/s13059-018-1522-1). Tartu identifies a collection. The 12 Spanish samples from this source have no province assigned and contribute to the regional group for Spain with unspecified origin.
 * **Mount Lebanon study, 393 samples.** We used [Platt et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8182888/) from the [European Variation Archive](https://www.ebi.ac.uk/ena/browser/view/PRJEB39630) ([ERZ1468073](https://www.ebi.ac.uk/ena/browser/view/ERZ1468073)). The Beirut group (OLC) was sampled in the Greek Orthodox community. NLMM refers to North Lebanese Mountain Maronites.
 
 We screened for coverage, duplicates and close relatives. We excluded new groups with fewer than three retained samples or where removing one person moved the average by more than 0.010. We also withheld additions that differed from an existing average under the same name by more than 0.030.
