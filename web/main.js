@@ -1,14 +1,14 @@
 import {parseRows} from "./references.js";
 import {color,contours} from "./areas.js";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin} from "./labels.js?v=3a";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=4b";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
 const status = s => $("status").textContent=s;
 const chart=$("chart"), ctx=chart.getContext("2d");
 let allPoints=[],nested,pooled=[],builtIn=[],local=false,spread,regions,groups,factors,output="scaled";
-let people=[], ranked=[], planes, info, worker, sample=null;
-let zoom=1, dx=0, dy=0, drawn=[], selected, demo=false;
+let people=[], ancients=[], ranked=[], planes, info, worker, sample=null;
+let zoom=1, dx=0, dy=0, drawn=[], selected, hovered, exporting=false, demo=false;
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const short=name=>local?name:longName(name);
@@ -64,10 +64,18 @@ function table(){
 }
 function describe(p){
   if(!p)return "";
+  if(p.ancient)return p.name+"  ·  "+p.period+"  ·  "+(p.dates?p.dates+"  ·  ":"")+"n = "+p.n;
   return p.user?p.name:p.local?short(p.name)+"  ·  local":short(p.name)+"  ·  n = "+p.n+(p.members?"  ·  click for regions":"");
 }
 function focusOn(p){
   const mode=$("region").value;
+  if(p.ancient){
+    $("ancient").checked=true;
+    if(!p.views.includes(mode))$("region").value=p.views[0];
+    showPanel("plot");fit();
+    selected=p.name;$("locate").value=p.name;$("pointer").textContent=describe(p);
+    return draw();
+  }
   if(!p.local){
     if(!p.eu)$("region").value="World";
     else if(mode==="World"||regions[mode]&&!regions[mode].includes(p.name)&&!p.members?.every(key=>regions[mode].includes(key)))$("region").value="Classic";
@@ -86,6 +94,8 @@ function focusOn(p){
 function locate(){
   const q=normal($("locate").value);
   if(!q){fit();return;}
+  const old=local?null:ancients.find(p=>normal(p.name)===q);
+  if(old)return focusOn(old);
   const choices=people.filter(p=>matches(p,q));
   if(!local){
     const regional=pooled.find(p=>p.members&&(normal(short(p.name))===q||normal(p.name)===q));
@@ -107,7 +117,7 @@ function locate(){
 }
 $("locate").onkeydown=e=>{if(e.key==="Enter")locate();};
 $("locate").oninput=()=>{
-  if(people.some(p=>normal(short(p.name))===normal($("locate").value)))locate();
+  if((local?people:[...people,...ancients]).some(p=>normal(short(p.name))===normal($("locate").value)))locate();
 };
 $("goto").onclick=locate;
 $("clearFocus").onclick=fit;
@@ -132,12 +142,20 @@ function draw(){
     const v=p.v.map((x,i)=>x-mu[i]);
     return {...p,x:dot(v,a),y:dot(v,b)};
   };
-  const pts=visible.concat(own).map(project);
+  const past=!local&&$("ancient").checked?ancients.filter(p=>p.views.includes(region)):[];
+  $("old").hidden=!past.length;
+  const key=Object.keys(periods).filter(k=>past.some(p=>p.period===k));
+  $("old").replaceChildren(...key.map(k=>{
+    const item=document.createElement("span"),mark=document.createElement("canvas"),c=mark.getContext("2d");
+    mark.width=mark.height=32;mark.className="gem";c.scale(2,2);diamond(c,8,8,false,k);
+    item.append(mark," "+k);return item;
+  }));
+  const pts=visible.concat(past,own).map(project);
   const wide=W>460;
   const left=wide?53:38,right=W-15,top=18,bottom=H-35;
   const w=right-left,h=bottom-top;
   // Keep the frame fixed when a broad point splits into its regional rows.
-  const extent=local?pts:list.concat(own,overview(list,groups[region]).filter(p=>p.members)).map(project);
+  const extent=local?pts:list.concat(past,own,overview(list,groups[region]).filter(p=>p.members)).map(project);
   const ax=extent.map(p=>p.x),ay=extent.map(p=>p.y);
   // Reserve room for complete ellipses, even if the user later toggles them off.
   if(!local){
@@ -179,8 +197,13 @@ function draw(){
   ctx.strokeStyle="#697989";ctx.lineWidth=1;ctx.strokeRect(left,top,w,h);
   ctx.fillStyle="#294259";ctx.textAlign="center";ctx.font="bold 11px Arial";
   const view=$("region").selectedOptions[0].textContent;
-  ctx.fillText(view+(plane==="Europe"?" · axis 1":" · PC1"),left+w/2,H-5);
-  ctx.textAlign="left";ctx.fillText(plane==="Europe"?"Axis 2":"PC2",left,12);
+  ctx.fillText(view+" · PC1",left+w/2,H-5);
+  ctx.textAlign="left";ctx.fillText("PC2",left,12);
+  // The page has its own legend. A saved image needs one too.
+  if(exporting&&wide){
+    ctx.font="11px Arial";let u=left+40;
+    for(const k of key){diamond(ctx,u,9,false,k);ctx.fillStyle=ink;ctx.fillText(k,u+9,13);u+=ctx.measureText(k).width+26;}
+  }
   const points=pts.map(p=>({...p,px:x(p.x),py:y(p.y),cx:left+w/2,cy:top+h/2}));
   if(!local&&$("areas").checked)contours(ctx,points,spread[plane],sx,sy,selected,[left,top,w,h]);
   allPoints=points;
@@ -191,6 +214,7 @@ function draw(){
     if(p.user)return 1e5;
     if(p.name===selected)return 1e4;
     if(p.local)return 1;
+    if(p.ancient)return p.name===hovered?9e3:890;
     const i=priority.indexOf(p.name);
     return i<0?p.n:1000-i;
   }
@@ -201,6 +225,8 @@ function draw(){
     if(p.user){
       pin(ctx,u,v);
       rects.push([u-11,v-27,u+11,v]);
+    }else if(p.ancient){
+      diamond(ctx,u,v,p.name===selected||p.name===hovered,p.period);
     }else{
       const focus=p.name===selected;
       ctx.beginPath();
@@ -217,13 +243,13 @@ function draw(){
   }
   let n=0;
   for(const p of drawn.slice().reverse()){
-    const important=p.user||p.name===selected;
-    if(!important&&(!$("labels").checked||n>(wide?(zoom>=detailZoom?35:23):12)))continue;
-    ctx.font=(important?"bold 13px":wide?"12px":"11px")+" Arial";
-    const text=important||!eu||local?short(p.name):labelFor(p.name), len=ctx.measureText(text).width;
+    const important=p.user||p.name===selected||p.ancient&&p.name===hovered;
+    if(!important&&(!$("labels").checked||n>(wide?(zoom>=detailZoom?35:23)+(past.length?25:0):12)))continue;
+    ctx.font=(important?"bold 13px":(p.ancient?"italic ":"")+(wide?"12px":"11px"))+" Arial";
+    const text=p.ancient?p.name:important||!eu||local?short(p.name):labelFor(p.name), len=ctx.measureText(text).width;
     const e=important?13:7;
     const offsets=[[e,-6],[-len-e,-6],[-len/2,-14-e],[-len/2,e],[e,-19],[-len-e,e],[e,e],[-len-e,-19]];
-    if(importance(p)>900){
+    if(importance(p)>900&&!p.ancient){
       for(const gap of [22,38,53])
         for(const y of [-gap-7,gap-7,-7])
           offsets.push([gap,y],[-len-gap,y],[-len/2,y]);
@@ -238,12 +264,12 @@ function draw(){
         ctx.lineWidth=.85;ctx.strokeStyle=color(p.name);ctx.stroke();
       }
       ctx.fillStyle=important?"#fff7ce":"rgba(255,255,255,.91)";ctx.fillRect(u-1,v,len+2,14);
-      ctx.fillStyle=p.user?"#081c55":important?"#071f4e":color(p.name);ctx.fillText(text,u,v+11);
+      ctx.fillStyle=p.user?"#081c55":important?"#071f4e":p.ancient?ink:color(p.name);ctx.fillText(text,u,v+11);
       p.labelBox=[u,v,u+len,v+14];
       rects.push([u-3,v-2,u+len+3,v+16]);n++;break;
     }
   }
-  $("nref").textContent=list.length+(local?" local rows":" populations");
+  $("nref").textContent=list.length+(local?" local rows":" populations")+(past.length?" · "+past.length+" ancient":"");
 }
 const touches=new Map();
 let center=[0,0],gesture=null;
@@ -306,6 +332,8 @@ chart.onpointermove=e=>{
     return;
   }
   const p=nearby(e);
+  const old=p?.ancient?p.name:undefined;
+  if(old!==hovered){hovered=old;draw();}
   chart.style.cursor=p?.members?"zoom-in":p?"pointer":"crosshair";
   $("pointer").textContent=describe(p||allPoints.find(q=>q.name===selected));
 };
@@ -320,6 +348,7 @@ chart.onpointerup=chart.onpointercancel=chart.onlostpointercapture=e=>{
   $("pointer").textContent=describe(p);$("locate").value=p&&!p.user?short(p.name):"";
   draw();
 };
+chart.onpointerleave=()=>{if(hovered){hovered=undefined;draw();}};
 chart.addEventListener("wheel",e=>{
   if(e.ctrlKey||e.metaKey||!planes)return;
   const f=Math.exp(-Math.max(-200,Math.min(200,e.deltaY*(e.deltaMode===1?16:1)))*.003);
@@ -328,8 +357,11 @@ chart.addEventListener("wheel",e=>{
 },{passive:false});
 $("plus").onclick=()=>scale(1.5);
 $("minus").onclick=()=>scale(1/1.5);
-$("areas").onchange=draw;$("fit").onclick=fit;$("labels").onchange=draw;$("region").onchange=fit;
-$("png").onclick=()=>chart.toBlob(b=>download("openG25-"+$("region").value+".png",b));
+$("areas").onchange=$("ancient").onchange=draw;$("fit").onclick=fit;$("labels").onchange=draw;$("region").onchange=fit;
+$("png").onclick=()=>{
+  const name="openG25-"+$("region").selectedOptions[0].textContent.replace(/ /g,"-")+".png";
+  exporting=true;draw();chart.toBlob(b=>download(name,b));exporting=false;draw();
+};
 new ResizeObserver(draw).observe(chart);
 $("find").oninput=table;
 $("export").onclick=()=>{
@@ -488,7 +520,7 @@ for(const button of document.querySelectorAll("[data-info]"))button.onclick=()=>
 };
 $("ok").onclick=$("close").onclick=()=>$("dialog").close();
 function refreshNames(){
-  const options=local?people:[...people,...pooled.filter(p=>p.members)];
+  const options=local?people:[...people,...pooled.filter(p=>p.members),...ancients];
   $("available").replaceChildren(...options.map(p=>new Option(short(p.name),short(p.name))));
 }
 function changePanel(rows){
@@ -496,7 +528,7 @@ function changePanel(rows){
   rerank();
   $("panels").textContent=local?"Local CSV…":"References…";
   $("panelNote").textContent=local?"Using "+rows.length+" local rows. Clear or reload to remove them.":"7,869 samples · 507 regional or 537 detailed averages.";
-  $("areas").parentElement.hidden=local;
+  $("areas").parentElement.hidden=$("ancient").parentElement.hidden=local;
   $("areas").disabled=$("disp").hidden=local;
   $("mark").textContent=local?"Local reference":"Mean";
   $("restorePanel").disabled=!local;
@@ -518,12 +550,12 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=4",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=4b",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }
 try{
-  const [meta,axes,text,areas,lists,scaling,hierarchy,subgroups,regionalCSV]=await Promise.all(["benchmarks.json","planes.json","populations.csv","spread.json","regions.json","scale.json","overview.json","regional.json","regional.csv"].map(asset));
+  const [meta,axes,text,areas,lists,scaling,hierarchy,subgroups,regionalCSV,oldCSV]=await Promise.all(["benchmarks.json","planes.json","populations.csv","spread.json","regions.json","scale.json","overview.json","regional.json","regional.csv","ancient.csv"].map(asset));
   spread=areas;regions=lists;factors=scaling;groups=hierarchy;
   info=meta;planes=axes;
   people=text.trim().split(/\r?\n/).slice(1).map(s=>{
@@ -531,6 +563,13 @@ try{
     return {name,n:+n,eu:eu==="1",v:v.map(Number)};
   });
   builtIn=people;nested=subgroups;
+  const views={E:"Classic",N:"Northwest",S:"South",T:"East",W:"World"};
+  const year=y=>y<0?-y+" BCE":y+" CE";
+  ancients=oldCSV.trim().split(/\r?\n/).slice(1).map(s=>{
+    const [name,n,from,to,period,where,...v]=s.split(",");
+    const dates=from===""?"":from===to?year(+from):+from<0&&+to<0?-from+"–"+year(+to):+from>0?from+"–"+year(+to):year(+from)+"–"+year(+to);
+    return {name,n:+n,dates,period,ancient:true,views:[...where].map(k=>views[k]),v:v.map(Number)};
+  });
   const byName=new Map(overview(builtIn,nested.World).map(p=>[p.name,p]));
   pooled=regionalCSV.trim().split(/\r?\n/).slice(1).map(s=>{
     const [name,n,eu,...v]=s.split(",");

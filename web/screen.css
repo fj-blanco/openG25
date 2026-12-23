@@ -119,3 +119,7 @@ article a{color:navy}
 #transfer{font-variant-numeric:tabular-nums;margin:4px 0}
 #wait{min-height:3em}
 #err{overflow-wrap:anywhere}
+#old{display:inline-flex;flex-wrap:wrap;gap:2px 12px}#old[hidden]{display:none}
+#old .gem{position:static;display:inline-block;width:16px;height:16px;vertical-align:-4px}
+/* The name under the cursor gets its own line, so the plot never resizes on hover. */
+.legend:has(#old:not([hidden])){flex-wrap:wrap;row-gap:3px}.legend:has(#old:not([hidden]))>span{white-space:nowrap}#old:not([hidden])~#pointer{flex-basis:100%;min-height:17px;margin:0}

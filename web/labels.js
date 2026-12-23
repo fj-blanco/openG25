@@ -71,3 +71,17 @@ export function pin(ctx,x,y){
   ctx.fillStyle="#081c55";ctx.fill();
   ctx.restore();
 }
+
+// Ancient averages use an outlined diamond, so they never read as a modern reference.
+export const periods={
+  Foragers:"#4a3aa7",Neolithic:"#1baf7a","Copper Age":"#eda100",
+  "Bronze Age":"#c92a2a","Iron Age":"#2a78d6","Roman era and later":"#e9a3c9"
+};
+export const ink="#222a33";
+export function diamond(ctx,x,y,focus,period){
+  const r=focus?7:5;
+  ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();
+  ctx.strokeStyle="white";ctx.lineWidth=4;ctx.stroke();
+  ctx.fillStyle=periods[period];ctx.fill();
+  ctx.strokeStyle=ink;ctx.lineWidth=focus?2.2:1.2;ctx.stroke();
+}

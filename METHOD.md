@@ -45,7 +45,7 @@ Across the 150 people in the seven original studies, squared error fell 2% but t
 
 ## Population averages
 
-We used openG25 beta 3 to project modern genotypes, then averaged the estimates within each named group. The panel covers 537 detailed groups, including 128 in the Europe views. The CSV files contain these estimates. Some samples also contributed to model development.
+We used openG25 beta 3 to project modern genotypes, then averaged the estimates within each named group. The panel covers 537 detailed groups, including 128 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
 
@@ -57,9 +57,19 @@ The scaled and unscaled files use the same labels in the same order. To convert 
 
 ## Plots and neighbors
 
-Europe · Classic projects the estimates onto two fixed axes fitted to a published European panel of 994 rows. The site stores the center and directions for this projection. The original rows stay out of the distribution.
+The Europe view projects the estimates onto two fixed axes fitted to a published European panel of 994 rows. The site stores the center and directions for this projection. The original rows stay out of the distribution.
 
 The other views use principal components of the scaled openG25 averages in each view. Groups have equal weight when fitting the axes. We orient the European views consistently across panel updates. Your sample projects onto fixed axes.
+
+The South Europe axes come from regional averages. Catalonia therefore counts once, although the panel has ten Catalan groups.
+
+### Ancient genomes
+
+The ancient averages come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected them with beta 4 onto the modern axes. The modern averages still come from beta 3. In a check on 400 modern people, moving to beta 4 shifted the means of groups with three or more of them by less than 0.001 on every plot. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
+
+The six period colors follow the archaeological label of each group, so the same period starts at different dates in different regions. Foragers include late hunter-gatherers such as the Jomon. Roman era and later groups everything from the first century CE on, except groups with an Iron Age label.
+
+Most of these genomes also helped train the model. Treat their positions as a description of the panel, not as a test of accuracy. Partial coverage adds noise, so small gaps between ancient groups mean little.
 
 The plot starts with broad labels. Zooming shows regions and then local groups. Basque references stay separate from the Spanish and French overview points.
 
