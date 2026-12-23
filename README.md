@@ -4,15 +4,17 @@ openG25 estimates 25 genetic coordinates from a raw autosomal DNA file. The coor
 
 [Try openG25 in your browser](https://fj-blanco.github.io/openG25/). Choose **Try an example** to explore the plots without a DNA file. For your own data, drop a text file, a gzip file or a ZIP containing one raw file. Select **Scaled** or **Unscaled** before you copy the row or save a CSV.
 
-The browser downloads the same model for everyone, about 204 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
+The browser downloads the same model for everyone, about 121 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## What changed in beta 4
+## What changed in beta 5
 
-Beta 4 adds a second estimate to the projection, fitted on public samples from groups the first model covers poorly. On 47 people set aside before the final comparison, 36 moved closer to their published coordinates. Ten of the twelve Europeans did. Total squared error fell 7% overall and 10% in Europeans.
+Beta 5 improves results for chips that lack many of the core markers, such as 23andMe v5, MyHeritage v2 and v3, Living DNA, and FamilyTreeDNA v1, v3 and v4. Earlier versions ignored most of the markers on these chips. Beta 5 uses them to estimate the missing ones.
 
-It gets worse for some groups. Squared error rose 32% in 18 Greenlanders and 40% in three Surui. In both cases the typical distance stays below 0.012. [Full figures and limits](METHOD.md#beta-4).
+On 35 Ukrainians with real chip files, set aside before fitting, all 35 moved closer to their published coordinates. The median distance fell from 0.0134 to 0.0100 and squared error fell 47%. The first download shrinks from 204 to 121 MiB.
 
-The population averages and plots also use beta 4, without 30 samples that sat far from their groups. [What we removed](METHOD.md#samples-we-removed). To go back to beta 3, use commit [9313aa3](https://github.com/fj-blanco/openG25/tree/9313aa35159024812484fbf513bd0320c7c53f51).
+The estimate aims at what your full genome would give. If your published Global25 row came from the same chip, beta 5 may land slightly farther from it. [Figures and limits](METHOD.md#beta-5).
+
+Files with broad marker coverage give the same result as in beta 4, so the population averages, individual samples and plots stay the same. To go back to beta 4, use commit [8a51ec9](https://github.com/fj-blanco/openG25/tree/8a51ec9). [What changed in beta 4](METHOD.md#beta-4).
 
 ## Reading the plot
 
@@ -35,7 +37,7 @@ A small difference can change which group comes first. Check the distances to se
 
 ## Individual samples
 
-[samples.csv](assets/samples.csv) has beta 4 coordinates for 10,418 people from the [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) (AADR), 6,804 ancient and 3,614 present-day. Each row gives the AADR ID and group, country, date, source study and marker coverage. [samples_scaled.csv](assets/samples_scaled.csv) has the same people as `Group:ID` and 25 scaled values, ready to paste into Vahaduo.
+[samples.csv](assets/samples.csv) has coordinates for 10,418 people from the [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) (AADR), 6,804 ancient and 3,614 present-day. Each row gives the AADR ID and group, country, date, source study and marker coverage. [samples_scaled.csv](assets/samples_scaled.csv) has the same people as `Group:ID` and 25 scaled values, ready to paste into Vahaduo.
 
 We left out records with low coverage, AADR quality warnings, repeated people and results that contradict published coordinates. See [filters and counts](METHOD.md#individual-samples).
 

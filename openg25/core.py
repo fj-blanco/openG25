@@ -73,22 +73,22 @@ class Projector:
         api["clear"](s)
         try:
             total = 0
-            ptr = api["address"](s, 5)
+            ptr = api["address"](s, 3)
             with ExitStack() as stack:
                 f = _open(path, stack)
-                while chunk := f.read(api["length"](s, 5)):
+                while chunk := f.read(api["length"](s, 3)):
                     total += len(chunk)
                     if total > LIMIT:
                         raise ValueError("The uncompressed file exceeds 512 MiB.")
                     api["memory"].write(s, chunk, ptr)
                     api["feed"](s, len(chunk))
             error = api["finish"](s)
-            rows, matched, native, k, _, alt, *_ = map(int, values(7, 10))
+            rows, matched, native, k, _, alt, *_ = map(int, values(5, 10))
             if error:
                 raise ValueError(f"{self._data['errors'][error]} ({native:,} core SNPs)")
             profiles = self._data["profiles"]
             item = profiles[k]
-            return Result(values(6, 25), item["name"], profiles[alt]["name"] if alt else None,
+            return Result(values(4, 25), item["name"], profiles[alt]["name"] if alt else None,
                           rows, matched, native, item.get("benchmark"))
         finally:
             api["clear"](s)

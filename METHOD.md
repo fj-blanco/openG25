@@ -1,6 +1,6 @@
 # Reading the results
 
-The model estimates a point on 25 scaled axes. It matches autosomal markers by rsID, checks both strands and uses positions for some build 37 records. It solves a masked projection on 299,820 core markers, then adds a correction from the calls that projection fails to explain. For selected arrays, the model uses nearby correlated variants to estimate part of the missing signal.
+The model estimates a point on 25 scaled axes. It matches autosomal markers by rsID, checks both strands and uses positions for some build 37 records. It solves a masked projection on 299,820 core markers, then adds a correction from the calls that projection fails to explain. For chips that lack many core markers, it also uses the other markers of the chip to estimate the missing signal.
 
 The reader accepts 23andMe, FamilyTreeDNA, MyHeritage and AncestryDNA layouts. It suggests a chip version from the marker list. Several companies use closely related arrays, so the version can be ambiguous.
 
@@ -13,12 +13,42 @@ We measured Euclidean distance to published scaled Global25 coordinates across a
 | Input | People | Median | P95 |
 | --- | ---: | ---: | ---: |
 | Dense, available markers | 446 | 0.01042 | 0.01322 |
-| 23andMe v5, simulated | 446 | 0.01553 | 0.02112 |
-| GSA, measured against genome targets | 66 | 0.01337 | 0.01830 |
+| GSA, measured against genome targets | 66 | 0.01021 | 0.01445 |
 
-The nine studies include 219 people from northern Lebanon. The 66 Ukrainian arrays repeat people from the larger comparison. Chip simulations remove markers from existing files. Each study stays outside the fit of its kit correction factors. These development results describe groups. They cannot give an error bar for your file.
+The nine studies include 219 people from northern Lebanon. The 66 Ukrainian arrays repeat people from the larger comparison. These development results describe groups. They cannot give an error bar for your file.
 
-The kit estimate targets a dense genome. Against published chip coordinates for a separate 89 Manchu samples, the median was 0.01132 and P95 was 0.01419. On that comparison the kit correction raised median error from 0.00973.
+### Beta 5
+
+A typical recent chip reads about 650,000 markers but only about 80,000 of the 299,820 core ones. Each missing core marker is now predicted from up to 80 nearby markers of the chip, including those outside the core. The weights are linear and come from correlations within populations in the [1000 Genomes Project](https://www.internationalgenome.org/) phase 3. The coordinates and the missing calls are solved together. No published coordinates enter this fit.
+
+Eight tables cover the chips we recognize. FamilyTreeDNA v3 shares one with MyHeritage v2 and v3, and Living DNA v1 uses the GSA one. FamilyTreeDNA v2, MyHeritage v1, AncestryDNA v1 and 23andMe v3 miss few core markers and need no table. The browser downloads all eight for everyone, so the request does not reveal your chip.
+
+We set aside 35 of the 66 Ukrainians with physical GSA files before fitting and scored them once.
+
+| Real chips against published coordinates | People | Beta 4 median | Beta 5 median | Squared error | Closer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Set aside | 35 | 0.0134 | 0.0100 | −47% | 35 |
+| All | 66 | 0.0134 | 0.0102 | −43% | 66 |
+
+The complete genomes of those 35 people give 0.0088. We chose the usable markers of the GSA table from the call rates and allele frequencies of all 66 files, without looking at their coordinates.
+
+We have real files with genome targets for GSA only. For the other chips we simulated files for 44 people from the 1000 Genomes Project left out of the fit, 19 of them European. The table shows the distance to the result from the genome of the same person. It leaves out the error of the dense projection.
+
+| Chip | Beta 4 median | Beta 5 median | Beta 5 P95 |
+| --- | ---: | ---: | ---: |
+| 23andMe v5 | 0.0131 | 0.0070 | 0.0128 |
+| Living DNA v1 | 0.0129 | 0.0069 | 0.0114 |
+| FamilyTreeDNA v1 | 0.0120 | 0.0078 | 0.0125 |
+| FamilyTreeDNA v3 | 0.0097 | 0.0057 | 0.0103 |
+| MyHeritage v2 and v3 | 0.0095 | 0.0056 | 0.0100 |
+| Living DNA v2 | 0.0058 | 0.0030 | 0.0055 |
+| FamilyTreeDNA v4 | 0.0040 | 0.0023 | 0.0052 |
+| 23andMe v4 | 0.0032 | 0.0019 | 0.0028 |
+| AncestryDNA v2a/b | 0.0025 | 0.0014 | 0.0030 |
+| AncestryDNA v2c/d | 0.0021 | 0.0020 | 0.0035 |
+| AncestryDNA v2e | 0.0027 | 0.0027 | 0.0042 |
+
+Published coordinates made from a chip carry the error of its missing markers. The closer an estimate gets to the genome, the farther it can land from such a row. For 89 Manchu samples with targets of that kind, the median rose from 0.0113 to 0.0122 and squared error by 18%. We had only part of the markers on their chip.
 
 ### Beta 4
 
@@ -39,13 +69,13 @@ Known losses, in squared error over people with published coordinates
 * 18 Greenlanders, +32%. The median goes from 0.0068 to 0.0078.
 * 3 Surui, +40%. The median goes from 0.0092 to 0.0110.
 * 7 Igorot, +3%.
-* 89 Manchu on GSA, with the kit correction, +5%.
+* 89 Manchu on GSA, with the chip correction of beta 4, +5%.
 
 Across the 150 people in the seven original studies, squared error fell 2% but the median rose from 0.0073 to 0.0082. In simulations of 14 consumer arrays on the 446 people, squared error fell between 1.3% and 2.4%.
 
 ## Population averages
 
-We used openG25 beta 4 to project modern genotypes, then averaged the estimates within each named group. The panel covers 536 detailed groups, including 127 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
+We used the dense projection of openG25, the same in beta 4 and beta 5, to project modern genotypes, then averaged the estimates within each named group. The panel covers 536 detailed groups, including 127 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
 
@@ -133,6 +163,8 @@ You can replace the built-in panel with a local CSV. All rows appear on the exis
 The plot shows two dimensions. Distances use all 25 scaled dimensions. Two groups that look close on screen can rank far apart. Neither a rank nor a distance establishes ancestry percentages.
 
 ## Credits
+
+Chip marker positions come from the file templates of [WGS Extract](https://github.com/WGSExtract/wgsextract-cli).
 
 The projection draws on public population genetics data, including the 1000 Genomes Project, the Human Genome Diversity Project and the Allen Ancient DNA Resource. Other panel sources include the Estonian Biocentre collections and the Dutch controls from [GSE22965](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE22965). Davidski created Global25. This repository contains the inference code, fitted model and aggregate comparison panel.
 

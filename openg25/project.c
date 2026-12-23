@@ -4,8 +4,11 @@
 #define M 678540
 #define P 299820
 #define K 15
+#define KITS 111736420u
+#define TABLES 8
+#define ROWS 2048u
 #define BLOCK 65536
-#define H (1u<<21)
+#define H (1u<<22)
 #define NATIVE (1u<<15)
 #define API(name) __attribute__((export_name(#name)))
 typedef uint32_t u32;
@@ -20,23 +23,23 @@ typedef struct {
 } Map;
 typedef struct {
     u32 tag,length,kits,pad;
-    float scale[(M+127)/128][9];
-    int16_t centre[M][9];
-} Centre;
-typedef struct {
-    u32 tag,length,kits,pad;
     float scale[(P+31)/32][25];
     int8_t effect[P][25];
 } Gaps;
-typedef struct { float (*scale)[25]; int8_t (*data)[25]; } Local;
+// Quantized columns, stored in blocks of 2,048 rows to compress well.
+typedef struct { float *scale; int8_t *data; u32 n,m; } Columns;
+typedef struct { u8 *core; Columns native,extra; } Table;
 static Map map;
-static u8 arrays[88494300] __attribute__((aligned(8)));
-static u8 local[82182960] __attribute__((aligned(8)));
+static u8 kits[KITS] __attribute__((aligned(8)));
 static Gaps gaps;
-static double factors[K][3][25];
-static Local ld[K], delta[K][5];
-static float (*anchor[K])[5];
-static u32 lookup[H], size[K], used[K], dcount[K];
+static u32 lookup[H], more[H], size[K+1], used[K+1];
+// Markers outside the grid that help fill the gaps of a chip.
+static u32 extras, *xrs, *xpos, *xflags;
+static u8 *living, xcalls[1u<<20];
+static Columns expected;
+static Table tables[TABLES];
+// Table for each chip in the profile list. -1 leaves the gaps to the joint solve.
+static const int8_t table[K+1]={0,-1,2,1,-1,2,2,-1,-1,3,4,5,5,5,6,7};
 static u8 buffer[BLOCK], calls[M], seen[M];
 static double result[25], stats[10];
 static char line[8192];
@@ -45,58 +48,68 @@ void *memset(void *p,int c,size_t n){u8 *x=p;while(n--)*x++=c;return p;}
 void *memcpy(void *p,const void *q,size_t n){u8 *x=p;const u8 *y=q;while(n--)*x++=*y++;return p;}
 
 API(address) void *address(int index){
-    void *p[]={&map,arrays,local,factors,&gaps,buffer,result,stats};
-    return index>=0&&index<8?p[index]:NULL;
+    void *p[]={&map,kits,&gaps,buffer,result,stats};
+    return index>=0&&index<6?p[index]:NULL;
 }
 API(length) u32 length(int index){
-    u32 sizes[]={sizeof(map),sizeof(arrays),sizeof(local),sizeof(factors),sizeof(gaps),sizeof(buffer),sizeof(result),sizeof(stats)};
-    return index>=0&&index<8?sizes[index]:0;
+    u32 sizes[]={sizeof(map),sizeof(kits),sizeof(gaps),sizeof(buffer),sizeof(result),sizeof(stats)};
+    return index>=0&&index<6?sizes[index]:0;
 }
+static u32 hash(u32 rs){return (rs*2654435761u)>>(32-22);}
 static u32 slot(u32 rs){
-    u32 j=(rs*2654435761u)>>(32-21);
+    u32 j=hash(rs);
     while(lookup[j]&&map.sites[lookup[j]-1].rs!=rs)j=(j+1)&(H-1);
     return j;
 }
-static u8 *unpack(Local *x,u8 *p,u32 n){
-    x->scale=(void *)p;
-    p+=((n+31)/32)*25*4;
-    x->data=(void *)p;
-    return p+((n*25+3)&~3u);
+static u32 slot2(u32 rs){
+    u32 j=hash(rs);
+    while(more[j]&&xrs[more[j]-1]!=rs)j=(j+1)&(H-1);
+    return j;
 }
+static u8 *columns(Columns *x,u8 *p,u32 n,u32 m){
+    x->n=n;x->m=m;x->scale=(void *)p;
+    p+=(n+ROWS-1)/ROWS*m*4;
+    x->data=(void *)p;
+    return p+((n*m+3)&~3u);
+}
+static void row(const Columns *x,u32 i,double *out){
+    u32 b=i/ROWS,first=b*ROWS,n=x->n-first<ROWS?x->n-first:ROWS;
+    const int8_t *q=x->data+first*x->m+i-first;
+    for(u32 j=0;j<x->m;j++)out[j]=x->scale[b*x->m+j]*q[j*n];
+}
+static int bit(const u8 *x,u32 i){return x[i/8]>>(i&7)&1;}
 API(start) int start(void){
     if(ready)return 1;
-    Centre *c=(void *)arrays;
+    u32 *head=(void *)kits;
     if(map.tag!=0x3147504f||map.length!=M||map.native!=P||map.kits!=K||
-       c->tag!=0x3141444c||c->length!=M||c->kits!=K||
-       gaps.tag!=0x31504147||gaps.length!=P)return 0;
+       gaps.tag!=0x31504147||gaps.length!=P||
+       head[0]!=0x3154494b||head[1]>sizeof(xcalls)||head[2]!=TABLES)return 0;
+    extras=head[1];size[K]=head[3];
+    u8 *p=kits+16;
+    living=p;p+=(M+31)/32*4;
+    xrs=(void *)p;p+=4*extras;xpos=(void *)p;p+=4*extras;xflags=(void *)p;p+=4*extras;
+    p=columns(&expected,p,extras,26);
+    for(int k=0;k<TABLES;k++){
+        if(p+8>kits+KITS)return 0;
+        u32 n=((u32 *)p)[0],m=((u32 *)p)[1];
+        if(n>P||m>extras)return 0;
+        p+=8;tables[k].core=p;p+=(P+31)/32*4;
+        p=columns(&tables[k].native,p,n,25);
+        p=columns(&tables[k].extra,p,m,25);
+    }
+    if(p!=kits+KITS)return 0;
     u32 count=0;
     for(u32 i=0;i<M;i++){
         Site s=map.sites[i];
         if(s.rs)lookup[slot(s.rs)]=i+1;
         if(s.flags&NATIVE)count++;
-        for(int k=0;k<K;k++)if(s.flags&(1u<<k)){
-            size[k]++;dcount[k]+=!!(s.flags&NATIVE);
-        }
+        for(int k=0;k<K;k++)size[k]+=(s.flags>>k)&1;
     }
-    if(count!=P)return 0;
-    u8 *a=arrays+sizeof(Centre),*l=local;
-    for(int k=0;k<K;k++){
-        if(a+4>arrays+sizeof(arrays)||l+4>local+sizeof(local))return 0;
-        u32 n=*(u32*)a, r=*(u32*)l;a+=4;l+=4;
-        if(n){
-            if(n!=size[k])return 0;
-            a=unpack(ld+k,a,n);
-        }
-        if(r){
-            if(!n||r!=dcount[k])return 0;
-            anchor[k]=(void*)l;l+=100;
-            for(int j=0;j<5;j++)l=unpack(&delta[k][j],l,r);
-        }
-    }
-    return ready=(a==arrays+sizeof(arrays)&&l==local+sizeof(local));
+    for(u32 i=0;i<extras;i++)if(xrs[i])more[slot2(xrs[i])]=i+1;
+    return ready=count==P;
 }
 API(clear) void clear(void){
-    memset(calls,3,M);memset(seen,0,M);memset(stats,0,sizeof(stats));
+    memset(calls,3,M);memset(seen,0,M);memset(xcalls,3,sizeof(xcalls));memset(stats,0,sizeof(stats));
     memset(result,0,sizeof(result));memset(used,0,sizeof(used));
     memset(buffer,0,sizeof(buffer));memset(line,0,sizeof(line));
     len=skip=vcf=bad=rows=conflict=invalid=build=reference=0;
@@ -137,6 +150,30 @@ static int find(u32 chr,u32 pos,const char *key){
         if(c<chr||(c==chr&&s->pos<pos))a=j+1;else b=j;
     }
     return a<M&&((map.sites[a].flags>>16)&31)==chr&&map.sites[a].pos==pos?a:-1;
+}
+static int find2(u32 chr,u32 pos,const char *key){
+    u32 rs=prefix(key,"rs")?number(key+2):0;
+    if(rs){
+        int i=(int)more[slot2(rs)]-1;
+        if(i>=0&&((xflags[i]>>16)&31)==chr)return i;
+    }
+    if(build!=37||!pos)return -1;
+    u32 a=0,b=extras;
+    while(a<b){
+        u32 j=(a+b)/2,c=(xflags[j]>>16)&31;
+        if(c<chr||(c==chr&&xpos[j]<pos))a=j+1;else b=j;
+    }
+    return a<extras&&((xflags[a]>>16)&31)==chr&&xpos[a]==pos?(int)a:-1;
+}
+// Copies of allele b, or -1 if the alleles do not fit on either strand.
+static int count(u32 f,int x,int y){
+    int a=(f>>21)&3,b=(f>>23)&3;
+    if(x!=a&&x!=b){x=3-x;y=3-y;}
+    return (x!=a&&x!=b)||(y!=a&&y!=b)?-1:(x==b)+(y==b);
+}
+static void keep(u8 *call,int g){
+    if(*call==3)*call=g;
+    else if(*call<3&&*call!=g){*call=4;}
 }
 static void parse(void){
     line[len]=0;len=0;
@@ -184,17 +221,19 @@ static void parse(void){
         x=base(t[3][0]);y=base(t[3][1]);
     }
     rows++;
-    int i=find(chr,pos,t[vcf?2:0]);if(i<0)return;
-    u32 f=map.sites[i].flags;
+    char *key=t[vcf?2:0];
+    if(x>=0&&y>=0){
+        int j=find2(chr,pos,key),g=j<0?-1:count(xflags[j],x,y);
+        if(g>=0)keep(xcalls+j,g);
+    }
+    int i=find(chr,pos,key);if(i<0)return;
     seen[i]=1;
     if(x<0||y<0)return;
     if(vcf&&t[9][0]=='0'&&t[9][2]=='0')reference++;
-    int a=(f>>21)&3,b=(f>>23)&3;
-    if(x!=a&&x!=b){x=3-x;y=3-y;}
-    if((x!=a&&x!=b)||(y!=a&&y!=b)){invalid++;return;}
-    int g=(x==b)+(y==b);
-    if(calls[i]==3)calls[i]=g;
-    else if(calls[i]<3&&calls[i]!=g){calls[i]=4;conflict++;}
+    int g=count(map.sites[i].flags,x,y);
+    if(g<0){invalid++;return;}
+    if(calls[i]<3&&calls[i]!=g)conflict++;
+    keep(calls+i,g);
 }
 API(feed) void feed(u32 n){
     if(n>BLOCK){bad=1;return;}
@@ -206,23 +245,10 @@ API(feed) void feed(u32 n){
     }
 }
 static double mag(double x){return x<0?-x:x;}
-static int project(int k){
-    double gain[25][50]={0},rhs[50],y[25],v[25],p[25],n[25];
-    memcpy(rhs,map.bias,sizeof(rhs));
-    u32 r=0,seen_native=0;
-    for(u32 i=0;i<M;i++){
-        Site *s=map.sites+i;
-        if(!(s->flags&NATIVE))continue;
-        float w[76];for(int c=0;c<76;c++)w[c]=map.scale[r/128][c]*map.weights[r][c];
-        r++;
-        int missing=calls[i]>=3;
-        seen_native+=!missing;
-        double z=missing?w[50]:(calls[i]-(double)s->mean)*s->inv;
-        for(int c=0;c<50;c++)rhs[c]+=z*w[c];
-        if(missing)for(int j=0;j<25;j++)for(int c=0;c<50;c++)gain[j][c]+=(double)w[51+j]*w[c];
-    }
-    // Start the masked solve with the uncorrected linear system.
-    double h[25][26];
+static double gain[25][50],rhs[50];
+static int solve(double *y,int steps){
+    double h[25][26],p[25],v[25],n[25];
+    // Start with the uncorrected linear system.
     for(int i=0;i<25;i++){
         for(int j=0;j<25;j++)h[i][j]=(i==j)-gain[j][i]-gain[j][i+25];
         h[i][25]=rhs[i]+rhs[i+25];
@@ -242,8 +268,8 @@ static int project(int k){
         for(int j=i+1;j<25;j++)z-=h[i][j]*y[j];
         y[i]=z/h[i][i];
     }
-    double once[25];
-    for(int step=0;step<300;step++){
+    // Correct the size of the vector, once or until it settles.
+    for(int step=0;step<steps;step++){
         double dot=0,norm=0,change=0;
         for(int i=0;i<25;i++){
             p[i]=rhs[i];v[i]=rhs[25+i];
@@ -258,64 +284,76 @@ static int project(int k){
             if(!(mag(z)<2))return 0;
             change+=mag(y[i]-z);y[i]=z;
         }
-        if(!step)memcpy(once,y,sizeof(once));
-        if(change<1e-10)break;
-        if(step==299)return 0;
+        if(change<1e-10)return 1;
     }
-    // Apply the size correction once, unless the file covers too few core markers.
-    memcpy(result,seen_native>=.2*P?once:y,sizeof(result));
+    return steps==1;
+}
+// One observed call adds its weights b times (call - expected), where the
+// expected call is e[0] + e[1..25] * coordinates.
+static double sum[26][25];
+static void observe(double call,const double *e,const double *b){
+    for(int j=0;j<26;j++){
+        double z=j?-e[j]:call-e[0];
+        for(int c=0;c<25;c++)sum[j][c]+=z*b[c];
+    }
+}
+static int project(int k){
+    const Table *t=k<0||table[k]<0?NULL:tables+table[k];
+    double y[25];
+    memset(gain,0,sizeof(gain));memset(sum,0,sizeof(sum));memcpy(rhs,map.bias,sizeof(rhs));
+    u32 r=0,native=0;
+    for(u32 i=0;i<M;i++){
+        Site *s=map.sites+i;
+        if(!(s->flags&NATIVE))continue;
+        // The weights of a chip already stand in for core markers off its list.
+        if(t&&!bit(t->core,r))calls[i]=3;
+        float w[76];for(int c=0;c<76;c++)w[c]=map.scale[r/128][c]*map.weights[r][c];
+        r++;
+        int missing=calls[i]>=3;
+        native+=!missing;
+        double z=missing?w[50]:(calls[i]-(double)s->mean)*s->inv;
+        for(int c=0;c<50;c++)rhs[c]+=z*w[c];
+        if(missing)for(int j=0;j<25;j++)for(int c=0;c<50;c++)gain[j][c]+=(double)w[51+j]*w[c];
+    }
+    if(!native||!solve(y,300))return 0;
 
     // Compare each call with the one expected from the point above. The average
     // disagreement estimates the shift for ancestries missing from the first fit.
     double shift[25]={0};
+    u32 a=0;
     r=0;
     for(u32 i=0;i<M;i++){
         Site *s=map.sites+i;
         if(!(s->flags&NATIVE))continue;
         u32 q=r++;
+        int listed=t&&bit(t->core,q);
+        u32 at=a;a+=listed;
         if(calls[i]>=3)continue;
-        double z=(calls[i]-(double)s->mean)*s->inv;
-        for(int j=0;j<26;j++)z-=(j?y[j-1]:1)*(map.scale[q/128][50+j]*map.weights[q][50+j]);
+        double x=(calls[i]-(double)s->mean)*s->inv,z=x,e[26],b[25];
+        for(int j=0;j<26;j++){
+            e[j]=map.scale[q/128][50+j]*map.weights[q][50+j];
+            z-=(j?y[j-1]:1)*e[j];
+        }
         for(int j=0;j<25;j++)shift[j]+=z*(gaps.scale[q/32][j]*gaps.effect[q][j]);
+        if(listed){row(&t->native,at,b);observe(x,e,b);}
     }
-    for(int j=0;j<25;j++)result[j]+=shift[j]/seen_native;
-    if(k<0||!ld[k].data)return 1;
 
-    // Add local marker predictions after removing the shared ancestry signal.
-    Centre *cent=(void*)arrays;
-    double score[3][25]={0},blend[5],total=0;
-    if(anchor[k])for(int j=0;j<5;j++){
-        double x=0;
-        for(int u=0;u<5;u++){double d=y[u]-anchor[k][j][u];x+=50*d*d;}
-        double e=1-(x<80?x:80)/1048576.;
-        for(int u=0;u<20;u++)e*=e;
-        blend[j]=e;total+=e;
+    // Fill the gaps of a chip from all its markers, together with the coordinates.
+    if(t)for(u32 i=0,n=0;i<extras;i++){
+        if(!(xflags[i]>>(t-tables)&1))continue;
+        u32 at=n++;
+        if(xcalls[i]>=3)continue;
+        double e[26],b[25];
+        row(&expected,i,e);row(&t->extra,at,b);observe(xcalls[i],e,b);
     }
-    int a=-1,b=-1,d=-1;
-    for(u32 i=0;i<M;i++){
-        Site *s=map.sites+i;
-        int native=!!(s->flags&NATIVE);
-        a+=native;
-        if(!(s->flags&(1u<<k)))continue;
-        b++;d+=native;
-        if(calls[i]>=3)continue;
-        double z=(calls[i]-(double)s->mean)*s->inv;
-        if(native){
-            for(int j=0;j<26;j++)z-=(j?y[j-1]:1)*(map.scale[a/128][50+j]*map.weights[a][50+j]);
-        }else{
-            for(int j=0;j<9;j++)z-=(j?y[j-1]:1)*(cent->scale[i/128][j]*cent->centre[i][j]);
-        }
-        for(int j=0;j<25;j++){
-            score[0][j]+=z*(ld[k].scale[b/32][j]*ld[k].data[b][j]);
-            if(native){
-                score[1][j]+=z*(map.scale[a/128][j]*map.weights[a][j]+map.scale[a/128][25+j]*map.weights[a][25+j]);
-                if(anchor[k])for(int u=0;u<5;u++){
-                    Local l=delta[k][u];score[2][j]+=z*blend[u]/total*(l.scale[d/32][j]*l.data[d][j]);
-                }
-            }
-        }
+    for(int c=0;c<50;c++){
+        rhs[c]+=sum[0][c%25]/2;
+        for(int j=0;j<25;j++)gain[j][c]+=sum[j+1][c%25]/2;
     }
-    for(int j=0;j<25;j++)for(int u=0;u<3;u++)result[j]+=score[u][j]*factors[k][u][j];
+
+    // Apply the size correction once, unless the file covers too few core markers.
+    if(!solve(result,t||native>=.2*P?1:300))return 0;
+    for(int j=0;j<25;j++)result[j]+=shift[j]/native;
     return 1;
 }
 API(finish) int finish(void){
@@ -327,17 +365,18 @@ API(finish) int finish(void){
         if(!seen[i])continue;
         typed++;core+=!!(f&NATIVE);
         for(int j=0;j<K;j++)used[j]+=(f>>j)&1;
+        used[K]+=bit(living,i);
     }
     int best=-1,alt=-1;
     double fit=0,next=0;
-    for(int j=0;j<K;j++){
+    for(int j=0;j<=K;j++){
         double z=2.*used[j]/(typed+size[j]);
         if(z>fit){next=fit;alt=best;fit=z;best=j;}
         else if(z>next){next=z;alt=j;}
     }
     int k=fit>=.86?best:-1;
     if(nat>.95*P&&fit<.94)k=-1;
-    stats[0]=rows;stats[1]=cnt;stats[2]=nat;stats[3]=k<0?(nat>=.90*P?0:16):k+1;
+    stats[0]=rows;stats[1]=cnt;stats[2]=nat;stats[3]=k<0?(nat>=.90*P?0:K+2):k+1;
     stats[4]=fit;stats[5]=k>=0&&fit-next<.01?alt+1:0;stats[6]=conflict;stats[7]=invalid;
     stats[8]=typed;stats[9]=het;
     if(!ready||bad)return 1;

@@ -112,7 +112,7 @@ function streamOf(parts){
 async function loadModel(files){
   status("Starting the projection engine",0);
   const [wasm,raw,cache]=await Promise.all([
-    smallFile("openg25/project.wasm?v=4"),smallFile("assets/blocks.json?v=4"),
+    smallFile("openg25/project.wasm?v=5"),smallFile("assets/blocks.json?v=5"),
     optionalStore(()=>caches.open("openG25-model-1"))
   ]);
   const manifest=JSON.parse(new TextDecoder().decode(raw));
@@ -147,5 +147,10 @@ async function loadModel(files){
   async function drain(){while(queue.length)await load(queue.shift());}
   await Promise.all([drain(),drain()]);
   if(!api.start())stop("Model and engine versions differ. Reload this page.");
+  // Drop saved blocks that belong to older models.
+  if(cache)optionalStore(async()=>{
+    const current=new Set(files.flatMap(file=>manifest[file].hashes));
+    for(const item of await cache.keys())if(!current.has(item.url.split("/").pop()))await cache.delete(item);
+  });
   return {api,mem};
 }

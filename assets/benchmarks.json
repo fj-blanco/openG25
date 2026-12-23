@@ -12,127 +12,127 @@
     {
       "name": "FamilyTreeDNA Family Finder v1",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.015606,
-        "p95": 0.020905
+        "n": 44,
+        "source": "genome",
+        "median": 0.00777,
+        "p95": 0.01246
       }
     },
     {
       "name": "FamilyTreeDNA Family Finder v2",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.010422,
-        "p95": 0.013305
+        "n": 44,
+        "source": "genome",
+        "median": 0.00071,
+        "p95": 0.00096
       }
     },
     {
       "name": "FamilyTreeDNA Family Finder v3",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.013835,
-        "p95": 0.018678
+        "n": 44,
+        "source": "genome",
+        "median": 0.00568,
+        "p95": 0.01026
       }
     },
     {
       "name": "FamilyTreeDNA Family Finder v4",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.011302,
-        "p95": 0.014492
+        "n": 44,
+        "source": "genome",
+        "median": 0.00228,
+        "p95": 0.00523
       }
     },
     {
       "name": "MyHeritage v1",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.01043,
-        "p95": 0.013265
+        "n": 44,
+        "source": "genome",
+        "median": 0.00102,
+        "p95": 0.00126
       }
     },
     {
       "name": "MyHeritage v2",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.013833,
-        "p95": 0.018705
+        "n": 44,
+        "source": "genome",
+        "median": 0.00564,
+        "p95": 0.00995
       }
     },
     {
       "name": "MyHeritage v3",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.013809,
-        "p95": 0.018693
+        "n": 44,
+        "source": "genome",
+        "median": 0.00564,
+        "p95": 0.00995
       }
     },
     {
       "name": "AncestryDNA v1",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.010464,
-        "p95": 0.013476
+        "n": 44,
+        "source": "genome",
+        "median": 0.00124,
+        "p95": 0.0016
       }
     },
     {
       "name": "23andMe v3",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.010436,
-        "p95": 0.013409
+        "n": 44,
+        "source": "genome",
+        "median": 0.00171,
+        "p95": 0.00219
       }
     },
     {
       "name": "23andMe v4",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.010843,
-        "p95": 0.013823
+        "n": 44,
+        "source": "genome",
+        "median": 0.00192,
+        "p95": 0.00283
       }
     },
     {
       "name": "23andMe v5",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.015527,
-        "p95": 0.021122
+        "n": 44,
+        "source": "genome",
+        "median": 0.00701,
+        "p95": 0.01275
       }
     },
     {
       "name": "AncestryDNA v2a/b",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.010616,
-        "p95": 0.013544
+        "n": 44,
+        "source": "genome",
+        "median": 0.0014,
+        "p95": 0.00297
       }
     },
     {
       "name": "AncestryDNA v2c/d",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.010553,
-        "p95": 0.013548
+        "n": 44,
+        "source": "genome",
+        "median": 0.00203,
+        "p95": 0.00348
       }
     },
     {
       "name": "AncestryDNA v2e",
       "benchmark": {
-        "n": 446,
-        "source": "simulated",
-        "median": 0.010671,
-        "p95": 0.013698
+        "n": 44,
+        "source": "genome",
+        "median": 0.00265,
+        "p95": 0.00415
       }
     },
     {
@@ -140,8 +140,17 @@
       "benchmark": {
         "n": 66,
         "source": "measured",
-        "median": 0.013369,
-        "p95": 0.018301
+        "median": 0.01021,
+        "p95": 0.01445
+      }
+    },
+    {
+      "name": "Living DNA v2",
+      "benchmark": {
+        "n": 44,
+        "source": "genome",
+        "median": 0.00304,
+        "p95": 0.0055
       }
     },
     {
@@ -150,9 +159,7 @@
   ],
   "files": [
     "map.gz",
-    "arrays.gz",
-    "local.gz",
-    "factors.bin",
+    "kits.gz",
     "gaps.gz"
   ],
   "errors": [

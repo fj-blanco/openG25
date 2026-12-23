@@ -1,6 +1,6 @@
 import {parseRows} from "./references.js";
 import {color,contours} from "./areas.js";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=4d";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=5";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -378,7 +378,7 @@ function stopWorker(){
   clearInterval(timer);
   worker?.terminate();worker=null;prepared=false;
   $("prepare").disabled=!info;
-  $("modelState").textContent="First download · 204 MiB";
+  $("modelState").textContent="First download · 121 MiB";
 }
 function reset(){
   stopWorker();sample=null;demo=false;
@@ -409,14 +409,14 @@ function show({coordinates:values,stats}){
     const [rows,matched,native,k,score,alt,conflicts,incompatible]=stats;
     const {name,benchmark:b}=info.profiles[k];
     $("profile").textContent=name;
-    $("match").textContent=k===0?"Broad coverage of the core panel.":k===16?"Partial coverage. No matching chip benchmark.":
+    $("match").textContent=k===0?"Broad coverage of the core panel.":k===17?"Partial coverage. No matching chip benchmark.":
       "Closest marker list ("+(score*100).toFixed(1)+"% similarity)."+(alt?" Also close to "+info.profiles[alt].name+".":"");
     for(const [key,value] of [["Autosomal rows",rows],["Matched SNP calls",matched],["Core SNPs",native],["Conflicting sites",conflicts],["Incompatible rows",incompatible]]){
       if(!value)continue;
       const dt=document.createElement("dt"),dd=document.createElement("dd");
       dt.textContent=key;dd.textContent=num(value);$("counts").append(dt,dd);
     }
-    if(b)$("accuracy").textContent="G25 error · "+b.source+", n = "+b.n+". Median "+fmt(b.median)+", P95 "+fmt(b.p95)+". Group estimate only.";
+    if(b)$("accuracy").textContent=(b.source==="genome"?"Distance to the same person’s genome · simulated":"Distance to published G25 · "+b.source)+", n = "+b.n+". Median "+fmt(b.median)+", P95 "+fmt(b.p95)+". Group estimate only.";
   }
   coordinates(output);
   table();showPanel("plot");fit();
@@ -443,7 +443,7 @@ function start(file){
   let last=performance.now(),reading=prepared;
   const started=last;
   try{
-    worker??=new Worker("web/reader.js?v=4");
+    worker??=new Worker("web/reader.js?v=5");
     const current=worker;
     prepared=false;
     const active=()=>current===worker;
@@ -550,7 +550,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=4d",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=5",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }
@@ -581,6 +581,6 @@ try{
   if(byName.size)throw Error();
   $("panels").disabled=false;
   refreshNames();
-  for(const {name,benchmark:b} of info.profiles)if(b)row($("metrics"),[name,b.n,fmt(b.median),fmt(b.p95)]);
+  for(const {name,benchmark:b} of info.profiles)if(b)row($(b.source==="genome"?"chips":"metrics"),[name,b.n,fmt(b.median),fmt(b.p95)]);
   reset();
 }catch{fail("Cannot load reference data. Use a web server to open this page.");}
