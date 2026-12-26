@@ -1,6 +1,6 @@
 import {parseRows} from "./references.js";
 import {color,contours} from "./areas.js";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=5";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=6";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -443,7 +443,7 @@ function start(file){
   let last=performance.now(),reading=prepared;
   const started=last;
   try{
-    worker??=new Worker("web/reader.js?v=5");
+    worker??=new Worker("web/reader.js?v=6");
     const current=worker;
     prepared=false;
     const active=()=>current===worker;
@@ -550,7 +550,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=5",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=6",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }

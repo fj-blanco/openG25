@@ -8,11 +8,11 @@
 <title>openG25</title>
 <link rel="icon" href="web/helix.svg">
 <link rel="stylesheet" href="web/screen.css?v=3">
-<script type="module" src="web/main.js?v=5"></script>
+<script type="module" src="web/main.js?v=6"></script>
 </head>
 <body>
 <main id="window">
-<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>Beta 5</strong>
+<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>Beta 6</strong>
 <button data-info="help" title="Help" aria-label="Help">?</button><button id="maximize" title="Expand window" aria-label="Expand window">□</button><button id="reset" title="Clear sample" aria-label="Clear sample">×</button></header>
 <nav aria-label="Workbench">
 <button id="open"><u>F</u>ile…</button><button data-info="results"><u>B</u>enchmarks</button><button data-info="about"><u>M</u>ethod</button><button data-info="privacy"><u>P</u>rivacy</button><button data-info="help"><u>H</u>elp</button>
@@ -102,6 +102,7 @@
 <article id="about" hidden>
 <h2>How openG25 works</h2>
 <p>openG25 estimates a position on 25 scaled genetic axes. We fitted the projection using public genotype panels and published Global25 coordinates. Missing core markers enter a joint least-squares calculation. A second step corrects the position using the calls that the first one fails to explain. On chips that lack many core markers, the other markers of the chip help estimate the missing signal.</p>
+<p>Beta 6 adjusts the later coordinates using the direction and size of the changes during projection. It uses no ancestry labels. Chips that need marker filling keep the beta 5 calculation.</p>
 <p>The reader matches autosomal rsIDs and checks alleles on either strand. Files that declare build 37 can also use positions. The closest marker list gives a suggested chip version. Companies sometimes use almost identical lists.</p>
 <h2>Reference panel</h2>
 <p>We projected modern samples with openG25 and averaged them by population. For samples that helped train the model, we adjusted the estimates to account for their influence on the axes. This adjustment only affects the references.</p>
@@ -109,6 +110,7 @@
 <p>Europe uses a fixed European reference plane. The other views use principal components of modern openG25 averages. Each view has its own axes.</p>
 <p>Tick Ancient to add averages of published ancient genomes, colored by archaeological period. Hover over a diamond, or tap it, to read its name. They are projected onto the modern axes and have no effect on them, or on the distance table. Two groups can overlap on a plot and still differ on the other coordinates. <a href="assets/ancient.csv" download>Counts, dates and coordinates</a></p>
 <p>Regional averages · <a href="assets/regional.csv" download>Counts and coordinates</a> · <a href="assets/regional_scaled.csv" download>Scaled rows</a> · <a href="assets/regional_unscaled.csv" download>Unscaled rows</a></p>
+<p>Individual samples · <a href="assets/samples.csv" download>Table with metadata</a> · <a href="assets/samples_scaled.csv" download>Scaled rows</a> · <a href="assets/samples_unscaled.csv" download>Unscaled rows</a></p>
 <p>Detailed averages · <a href="assets/populations.csv" download>Counts and coordinates</a> · <a href="assets/modern_scaled.csv" download>Scaled rows</a> · <a href="assets/modern_unscaled.csv" download>Unscaled rows</a></p>
 <p>openG25 estimates can differ from Global25 coordinates. A nearby population describes genetic similarity in this panel. It cannot establish an ancestor or an ethnicity.</p>
 </article>
@@ -119,8 +121,8 @@
 <div class="sunken"><table><thead><tr><th>Input</th><th>n</th><th>Median</th><th>P95</th></tr></thead><tbody id="metrics"></tbody></table></div>
 <p>The next table shows how far a chip moves the result from the one the full genome of the same person gives. We simulated each chip on 44 people from the 1000 Genomes Project. This leaves out the error of the dense model.</p>
 <div class="sunken"><table><thead><tr><th>Chip</th><th>n</th><th>Median</th><th>P95</th></tr></thead><tbody id="chips"></tbody></table></div>
-<p>The estimate aims at what a full genome would give. Published coordinates made from a chip can differ. Against 89 Manchu targets of that kind, the median was 0.01220 and P95 was 0.01541.</p>
-<p>Beta 5 improves the result for chips that lack many core markers. Files with broad coverage give the same coordinates as in beta 4. <a href="https://github.com/fj-blanco/openG25/blob/main/METHOD.md#beta-5" target="_blank" rel="noopener noreferrer">Details</a>.</p>
+<p>The estimate aims at what a full genome would give. Published coordinates made from a chip can differ.</p>
+<p>Beta 6 updates the dense calculation, reference averages and plots. Use the same version for both samples when comparing distances. <a href="https://github.com/fj-blanco/openG25/blob/main/METHOD.md#beta-6" target="_blank" rel="noopener noreferrer">Details</a>.</p>
 <p>These are development benchmarks. Northern Lebanon accounts for 219 of the 446 people. The mix of populations, file quality and processing can all affect the result. A chip median cannot tell you the error for one person.</p>
 </article>
 <article id="privacy" hidden>

@@ -65,6 +65,16 @@ def test():
         assert first == model.project(raw.with_suffix(".gz"))
         write(raw,style="vcf")
         assert first == model.project(raw)
+        # Flag 15 is the dense core in the marker map. Exercise both paths
+        # on one engine and check that the earlier sample leaves no state.
+        write(raw, kit=15)
+        dense = model.project(raw)
+        assert dense.profile == "Dense" and dense.native == 299820
+        assert dense != first
+        assert dense.csv().startswith("OpenG25_scaled,-0.0652885,-0.0796071,-0.0016352")
+        assert dense.csv().endswith("0.0027988,-0.0029919,-0.0017599")
+        write(raw)
+        assert first == model.project(raw)
         raw.write_text("rs1 1 101 AA\n")
         try:
             model.project(raw)

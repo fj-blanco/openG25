@@ -246,7 +246,8 @@ API(feed) void feed(u32 n){
 }
 static double mag(double x){return x<0?-x:x;}
 static double gain[25][50],rhs[50];
-static int solve(double *y,int steps){
+typedef struct { double second[25], normal[25]; } Refinement;
+static int solve(double *y,int steps,Refinement *parts){
     double h[25][26],p[25],v[25],n[25];
     // Start with the uncorrected linear system.
     for(int i=0;i<25;i++){
@@ -281,6 +282,10 @@ static int solve(double *y,int steps){
         if(!(norm>1e-24))return 0;
         for(int i=0;i<25;i++){
             double z=p[i]+v[i]-n[i]*dot/norm;
+            if(parts && step==0){
+                parts->second[i]=v[i];
+                parts->normal[i]=-n[i]*dot/norm;
+            }
             if(!(mag(z)<2))return 0;
             change+=mag(y[i]-z);y[i]=z;
         }
@@ -295,6 +300,40 @@ static void observe(double call,const double *e,const double *b){
     for(int j=0;j<26;j++){
         double z=j?-e[j]:call-e[0];
         for(int c=0;c<25;c++)sum[j][c]+=z*b[c];
+    }
+}
+static double ramp(double x){
+    return x<0 ? 0 : (x>1 ? 1 : x);
+}
+static double smaller(double a,double b){return a<b?a:b;}
+
+// All inputs here are summaries of the file being projected. The second
+// matrix, the normal component and the gap adjustment have distinct weights.
+// Only allow an outward correction if the second matrix pulls inward,
+// normalization opposes it and the net movement is still inward.
+static void calibrate(double *y,const Refinement *p,const double *gap,double coverage){
+    const double weight[2][3]={
+        {0.03297849040434748,-0.17871778159055182,0.18293688503438071},
+        {0.,-0.20027264099875045,0.1106807838277627}
+    };
+    double norm=0, inward=0, outward=0, total=0;
+    for(int j=15;j<25;j++)norm+=y[j]*y[j];
+    double r=__builtin_sqrt(norm);
+    if(r>0.050){
+        for(int j=15;j<25;j++){
+            double u=y[j]/r;
+            inward-=p->second[j]*u;
+            outward+=p->normal[j]*u;
+            total-=(p->second[j]+p->normal[j]+gap[j])*u;
+        }
+    }
+    double confidence=ramp((r-0.050)/0.015)*ramp((coverage-0.85)/0.05)
+                    *ramp((smaller(inward,outward)-0.001)/0.001);
+    double expansion=r>0 ? confidence*smaller(0.07,0.005/r)*ramp(total/0.0005) : 0;
+    for(int j=5;j<25;j++){
+        const double *w=weight[j>=15];
+        double d=w[0]*p->second[j]+w[1]*p->normal[j]+w[2]*gap[j];
+        y[j]+=(1-confidence)*d+(j>=15 ? expansion*y[j] : 0);
     }
 }
 static int project(int k){
@@ -315,7 +354,7 @@ static int project(int k){
         for(int c=0;c<50;c++)rhs[c]+=z*w[c];
         if(missing)for(int j=0;j<25;j++)for(int c=0;c<50;c++)gain[j][c]+=(double)w[51+j]*w[c];
     }
-    if(!native||!solve(y,300))return 0;
+    if(!native||!solve(y,300,NULL))return 0;
 
     // Compare each call with the one expected from the point above. The average
     // disagreement estimates the shift for ancestries missing from the first fit.
@@ -352,8 +391,16 @@ static int project(int k){
     }
 
     // Apply the size correction once, unless the file covers too few core markers.
-    if(!solve(result,t||native>=.2*P?1:300))return 0;
-    for(int j=0;j<25;j++)result[j]+=shift[j]/native;
+    Refinement parts;
+    int single=t||native>=.2*P;
+    if(!solve(result,single?1:300,&parts))return 0;
+    for(int j=0;j<25;j++){
+        shift[j]/=native;
+        result[j]+=shift[j];
+    }
+    // The chip tables change both terms of the solve. Keep their original calibration.
+    if(single && !t)calibrate(result,&parts,shift,(double)native/P);
+    for(int j=0;j<25;j++)if(!(mag(result[j])<2))return 0;
     return 1;
 }
 API(finish) int finish(void){

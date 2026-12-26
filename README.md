@@ -6,15 +6,11 @@ openG25 estimates 25 genetic coordinates from a raw autosomal DNA file. The coor
 
 The browser downloads the same model for everyone, about 121 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## What changed in beta 5
+## What changed in beta 6
 
-Beta 5 improves results for chips that lack many of the core markers, such as 23andMe v5, MyHeritage v2 and v3, Living DNA, and FamilyTreeDNA v1, v3 and v4. Earlier versions ignored most of the markers on these chips. Beta 5 uses them to estimate the missing ones.
+Dense files and chips with broad coverage use a revised projection. On 446 development samples, 274 moved closer to their published coordinates. Median distance changed from 0.01042 to 0.01038. The largest gains were in two small groups, Greenlanders and Igorot. [Benchmarks and limitations](METHOD.md#beta-6).
 
-On 35 Ukrainians with real chip files, set aside before fitting, all 35 moved closer to their published coordinates. The median distance fell from 0.0134 to 0.0100 and squared error fell 47%. The first download shrinks from 204 to 121 MiB.
-
-The estimate aims at what your full genome would give. If your published Global25 row came from the same chip, beta 5 may land slightly farther from it. [Figures and limits](METHOD.md#beta-5).
-
-Files with broad marker coverage give the same result as in beta 4, so the population averages, individual samples and plots stay the same. To go back to beta 4, use commit [8a51ec9](https://github.com/fj-blanco/openG25/tree/8a51ec9). [What changed in beta 4](METHOD.md#beta-4).
+The program selects the calculation from the markers in your file. Chips that need marker filling keep the beta 5 calculation. Both paths use the same download. The population averages, individual coordinates and plots have been recalculated. Use matching versions for comparisons. [Previous version](https://github.com/fj-blanco/openG25/tree/e1bdf2b).
 
 ## Reading the plot
 
@@ -37,7 +33,7 @@ A small difference can change which group comes first. Check the distances to se
 
 ## Individual samples
 
-[samples.csv](assets/samples.csv) has coordinates for 10,418 people from the [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) (AADR), 6,804 ancient and 3,614 present-day. Each row gives the AADR ID and group, country, date, source study and marker coverage. [samples_scaled.csv](assets/samples_scaled.csv) has the same people as `Group:ID` and 25 scaled values, ready to paste into Vahaduo.
+[samples.csv](assets/samples.csv) has coordinates for 10,418 people from the [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) (AADR), 6,804 ancient and 3,614 present-day. Each row gives the AADR ID and group, country, date, source study and marker coverage. [samples_scaled.csv](assets/samples_scaled.csv) has the same people as `Group:ID` and 25 scaled values, ready to paste into Vahaduo. [Unscaled rows](assets/samples_unscaled.csv) use the same names and order.
 
 We left out records with low coverage, AADR quality warnings, repeated people and results that contradict published coordinates. See [filters and counts](METHOD.md#individual-samples).
 
@@ -74,7 +70,7 @@ python3 -m http.server 8625 --bind 127.0.0.1
 
 Open [localhost](http://127.0.0.1:8625/). Keep DNA files outside the directory you serve.
 
-Python and the browser run the same WebAssembly binary. Run `python tests/smoke.py` to check the reader with artificial data. To rebuild the binary, run `./build.sh` with Zig 0.13.0.
+Python and the browser run the same WebAssembly binary. Run `python tests/smoke.py` to check the reader with artificial data and `python tests/references.py` to check the reference tables. To rebuild the binary, run `./build.sh` with Zig 0.13.0.
 
 ## License
 

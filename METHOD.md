@@ -12,10 +12,30 @@ We measured Euclidean distance to published scaled Global25 coordinates across a
 
 | Input | People | Median | P95 |
 | --- | ---: | ---: | ---: |
-| Dense, available markers | 446 | 0.01042 | 0.01322 |
+| Dense, available markers | 446 | 0.01038 | 0.01321 |
 | GSA, measured against genome targets | 66 | 0.01021 | 0.01445 |
 
 The nine studies include 219 people from northern Lebanon. The 66 Ukrainian arrays repeat people from the larger comparison. These development results describe groups. They cannot give an error bar for your file.
+
+### Beta 6
+
+A projection can point in the right direction yet fall short on the later axes. Beta 6 checks how the point moves during the calculation. It adjusts the contributions of the refinement, the size correction and the final shift separately for axes 6–15 and 16–25. The first five coordinates stay unchanged.
+
+For files covering more than 85% of the core, a second check looks for opposing changes on the last ten axes. When the net movement is inward, the program can restore up to 7% of the length on those axes, capped at 0.005. The adjustment varies continuously with the evidence. It needs no reference genotypes or estimate of your ancestry at run time.
+
+| Development samples | People | Beta 5 median | Beta 6 median | Beta 6 P95 |
+| --- | ---: | ---: | ---: | ---: |
+| Nine studies | 446 | 0.01042 | 0.01038 | 0.01321 |
+| Original seven studies | 150 | 0.00819 | 0.00697 | 0.01331 |
+| Greenland | 18 | 0.00782 | 0.00631 | 0.01009 |
+| Igorot | 7 | 0.00887 | 0.00723 | 0.00844 |
+| Other participants in the nine studies | 421 | 0.01052 | 0.01050 | 0.01325 |
+
+The rows overlap. Greenland and Igorot prompted the change. Among the other 421 people, 255 moved closer and the 95th percentile rose slightly. We used these studies during development. A new sample can move farther from its published coordinates.
+
+Does a smaller error preserve the nearest population? We removed development samples from the reference panel and compared the first match using openG25 and published coordinates for the same 446 people. With the beta 6 panel held fixed, the revised projection matched 386 times at the detailed level, up from 385. Using each version with its own panel, agreement went from 390 to 386 at the detailed level and stayed at 427 at the regional level. Averages can move enough to change a close ranking.
+
+Chips that use the missing-marker tables keep the beta 5 calculation. The site compares simulated chips to the updated dense result for the same person. That distance can change even when the chip result stays the same. The table below describes the earlier release.
 
 ### Beta 5
 
@@ -75,7 +95,7 @@ Across the 150 people in the seven original studies, squared error fell 2% but t
 
 ## Population averages
 
-We used the dense projection of openG25, the same in beta 4 and beta 5, to project modern genotypes, then averaged the estimates within each named group. The panel covers 536 detailed groups, including 127 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
+We reprojected the modern genotypes with beta 6, kept the same people and panel corrections, and averaged their coordinates within each group. The panel covers 536 detailed groups, including 127 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
 
@@ -87,7 +107,7 @@ The scaled and unscaled files use the same labels in the same order. To convert 
 
 ## Individual samples
 
-[samples.csv](assets/samples.csv) covers the AADR genotypes we hold on the 1240K marker set. Labels, dates and quality flags come from AADR v66. The `aadr` column says whether the genotype is from v66 or v54.1. A date of 0 means present-day. We checked the 23,089 records in the v66 list in this order.
+[samples.csv](assets/samples.csv) covers the AADR genotypes we hold on the 1240K marker set. Labels, dates and quality flags come from AADR v66. The `aadr` column says whether the genotype is from v66 or v54.1. A date of 0 means present-day. Beta 6 reprojects the same people with the same panel weights. We selected them in beta 4 by checking the 23,089 records in the v66 list in this order.
 
 | Reason to leave a record out | Records |
 | --- | ---: |
@@ -102,11 +122,11 @@ The scaled and unscaled files use the same labels in the same order. To convert 
 
 The distance rule for present-day groups is the one used for the averages. Here it needs at least five people, so smaller groups went unchecked. We did not apply it to ancient groups, where an outlier may be a migrant. Close relatives stay in the table.
 
-`pca_weight` estimates how much each person contributed to the original axes, from 0 to 1. Contributors project too far along those axes, so we subtracted that share. For the 28 Japanese samples it brings the group mean from 0.059 to 0.007 of the published one. The averages use a similar adjustment with a different estimate of its strength, and they draw on more sources. In the 22 groups with at least five people in both, the two means are a median of 0.008 apart, and 0.030 in Mayans. Groups of three or four can differ more. The three Even here sit 0.084 from our Even average.
+`pca_weight` estimates how much each person contributed to the original axes, from 0 to 1. Contributors project too far along those axes, so we subtracted that share. In beta 4, for the 28 Japanese samples it brought the group mean from 0.059 to 0.007 of the published one. The averages use a similar adjustment with a different estimate of its strength, and they draw on more sources. In the 22 groups with at least five people in both, the two means are a median of 0.008 apart, and 0.030 in Mayans. Groups of three or four can differ more. The three Even here sit 0.084 from our Even average.
 
 Twelve ancient genomes, among them NE1, Bar8 and Stuttgart, show their own pull in the published row. For them we measured the share against a prediction made without that person. Five of the twelve sit more than 0.020 from their published row because of that pull, so the distance filter does not apply to them.
 
-Of the people kept, 5,184 have a published row. The median distance to it is 0.0098. Many of them helped fit the model, so this checks the table and says little about new samples. The five Surui among them come out slightly worse than in beta 3, with a median of 0.0119 against 0.0095.
+In the beta 4 check, of the people kept, 5,184 have a published row. The median distance to it is 0.0098. Many of them helped fit the model, so this checks the table and says little about new samples. The five Surui among them come out slightly worse than in beta 3, with a median of 0.0119 against 0.0095.
 
 AADR is released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Cite AADR and the study in each row. Samples from our other sources appear only in the averages, because their terms do not clearly cover coordinates for individuals.
 
@@ -142,7 +162,7 @@ Groups such as Greenlanders, Emiratis, Khomani, Kababish and Mexicans from Los A
 
 ### Ancient genomes
 
-The ancient averages come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected them with beta 4 onto the modern axes. The modern averages use beta 4 too. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. The Stuttgart farmer missed that limit because it helped define the original axes, so we kept it and subtracted its own pull. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
+The ancient averages come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected the same groups again with beta 6 and placed them on the updated modern axes. The selection criteria below were applied in beta 4. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. The Stuttgart farmer missed that limit because it helped define the original axes, so we kept it and subtracted its own pull. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
 
 The six period colors follow the archaeological label of each group, so the same period starts at different dates in different regions. Foragers include late hunter-gatherers such as the Jomon. Roman era and later groups everything from the first century CE on, except groups with an Iron Age label.
 

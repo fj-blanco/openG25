@@ -50,7 +50,7 @@ async function each(stream, callback){
     }
   } finally {reader.releaseLock();}
 }
-importScripts("model.js?v=5");
+importScripts("model.js?v=6");
 let engine;
 async function run({file,files,errors}){
   if(!engine)engine=await loadModel(files);
