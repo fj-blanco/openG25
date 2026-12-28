@@ -4,13 +4,15 @@ openG25 estimates 25 genetic coordinates from a raw autosomal DNA file. The coor
 
 [Try openG25 in your browser](https://fj-blanco.github.io/openG25/). Choose **Try an example** to explore the plots without a DNA file. For your own data, drop a text file, a gzip file or a ZIP containing one raw file. Select **Scaled** or **Unscaled** before you copy the row or save a CSV.
 
-The browser downloads the same model for everyone, about 121 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
+The browser downloads the same model for everyone, about 129 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## What changed in beta 6
+## What changed in beta 7
 
-Dense files and chips with broad coverage use a revised projection. On 446 development samples, 274 moved closer to their published coordinates. Median distance changed from 0.01042 to 0.01038. The largest gains were in two small groups, Greenlanders and Igorot. [Benchmarks and limitations](METHOD.md#beta-6).
+We updated the calculation for dense files. Of 446 people in nine development studies, 295 moved closer to their published Global25 coordinates. The median distance went from 0.01038 to 0.01033. The size of the change varied by study. [See the results and limitations](METHOD.md#beta-7).
 
-The program selects the calculation from the markers in your file. Chips that need marker filling keep the beta 5 calculation. Both paths use the same download. The population averages, individual coordinates and plots have been recalculated. Use matching versions for comparisons. [Previous version](https://github.com/fj-blanco/openG25/tree/e1bdf2b).
+The update also applies to 23andMe v3, AncestryDNA v1, FamilyTreeDNA v2 and MyHeritage v1 files that cover at least 90% of the core markers. Other chip profiles keep the beta 6 calculation.
+
+We refreshed the reference averages, individual coordinates and plots, so a nearby population can change rank even if your own coordinates stay the same. Use the same version for both sides of a comparison. [Beta 6 files](https://github.com/fj-blanco/openG25/tree/4490bc9).
 
 ## Reading the plot
 

@@ -12,10 +12,37 @@ We measured Euclidean distance to published scaled Global25 coordinates across a
 
 | Input | People | Median | P95 |
 | --- | ---: | ---: | ---: |
-| Dense, available markers | 446 | 0.01038 | 0.01321 |
+| Dense, available markers | 446 | 0.01033 | 0.01311 |
 | GSA, measured against genome targets | 66 | 0.01021 | 0.01445 |
 
 The nine studies include 219 people from northern Lebanon. The 66 Ukrainian arrays repeat people from the larger comparison. These development results describe groups. They cannot give an error bar for your file.
+
+### Beta 7
+
+If the reader selects Dense, the file has calls at 90% or more of the 299,820 core markers. For these files, beta 7 combines two estimates of the correction from individual markers. It also makes a small adjustment based on the position of the initial estimate. The model stores this adjustment at 128 group centers. It needs no individual reference genotypes or ancestry label at run time.
+
+We set the two correction strengths using four collections outside the nine studies below. We then used the same settings for every dense file. The studies have informed earlier versions and our choice of method, so these results describe development data.
+
+| Development samples | People | Beta 6 median | Beta 7 median | Beta 6 P95 | Beta 7 P95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Nine studies | 446 | 0.01038 | 0.01033 | 0.01321 | 0.01311 |
+| Original seven studies | 150 | 0.00697 | 0.00698 | 0.01331 | 0.01318 |
+| Six of those studies without Madagascar | 90 | 0.00574 | 0.00535 | 0.00977 | 0.00948 |
+| Madagascar | 60 | 0.01148 | 0.01133 | 0.01377 | 0.01376 |
+| Ukraine | 77 | 0.00962 | 0.00949 | 0.01258 | 0.01259 |
+| Northern Lebanon | 219 | 0.01105 | 0.01091 | 0.01316 | 0.01313 |
+
+These rows overlap. The original seven studies include Madagascar. Adding Ukraine and northern Lebanon gives the full set of nine. Across the 446 people, 295 moved closer and 151 moved farther away. The median rose slightly in the seven original studies.
+
+Across the nine studies, total squared error fell by 1.92%. We resampled whole studies 2,000 times, keeping the same people together for both versions. The middle 95% of changes in squared error ran from −5.12% to −1.48%. The intervals for the changes in median and P95 both included zero. Nine studies give limited information about performance in a new population.
+
+For the nearest-population check, we removed the development collection from the averages and required at least three remaining samples per group. We compared the first match for each person's openG25 and published coordinates. Using each version with its own averages, the regional match stayed at 427 of 446. The detailed match went from 386 to 388. With the beta 6 averages held fixed, both versions matched 386 times at the detailed level. A close ranking can change when either the sample or the averages move.
+
+Four chip profiles use the dense calculation when at least 269,838 core markers have calls. They are 23andMe v3, AncestryDNA v1, FamilyTreeDNA v2 and MyHeritage v1. The same calls on the core markers now give the same coordinates whether or not the reader recognizes one of these four chips. Files below the threshold and chips that use local imputation keep the beta 6 calculation.
+
+We restricted the 446 genomes to the core markers on each of the four chips and compared both versions to the same published targets. Total squared error fell by 1.7% to 1.9% across the four masks. These are simulations on the development samples.
+
+The website also compares each simulated chip with the same person’s dense openG25 result in this version. That comparison can change when only the dense result changes. For example, on 44 simulated 23andMe v5 files, the median distance to the dense result rose from 0.00678 to 0.00702. The chip coordinates stayed the same.
 
 ### Beta 6
 
@@ -95,7 +122,7 @@ Across the 150 people in the seven original studies, squared error fell 2% but t
 
 ## Population averages
 
-We reprojected the modern genotypes with beta 6, kept the same people and panel corrections, and averaged their coordinates within each group. The panel covers 536 detailed groups, including 127 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
+We reprojected the modern genotypes with beta 7, kept the same people and panel corrections, and averaged their coordinates within each group. The panel covers 536 detailed groups, including 127 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
 
@@ -107,7 +134,7 @@ The scaled and unscaled files use the same labels in the same order. To convert 
 
 ## Individual samples
 
-[samples.csv](assets/samples.csv) covers the AADR genotypes we hold on the 1240K marker set. Labels, dates and quality flags come from AADR v66. The `aadr` column says whether the genotype is from v66 or v54.1. A date of 0 means present-day. Beta 6 reprojects the same people with the same panel weights. We selected them in beta 4 by checking the 23,089 records in the v66 list in this order.
+[samples.csv](assets/samples.csv) covers the AADR genotypes we hold on the 1240K marker set. Labels, dates and quality flags come from AADR v66. The `aadr` column says whether the genotype is from v66 or v54.1. A date of 0 means present-day. Beta 7 reprojects the same people with the same panel weights. We selected them in beta 4 by checking the 23,089 records in the v66 list in this order.
 
 | Reason to leave a record out | Records |
 | --- | ---: |
@@ -122,7 +149,7 @@ The scaled and unscaled files use the same labels in the same order. To convert 
 
 The distance rule for present-day groups is the one used for the averages. Here it needs at least five people, so smaller groups went unchecked. We did not apply it to ancient groups, where an outlier may be a migrant. Close relatives stay in the table.
 
-`pca_weight` estimates how much each person contributed to the original axes, from 0 to 1. Contributors project too far along those axes, so we subtracted that share. In beta 4, for the 28 Japanese samples it brought the group mean from 0.059 to 0.007 of the published one. The averages use a similar adjustment with a different estimate of its strength, and they draw on more sources. In the 22 groups with at least five people in both, the two means are a median of 0.008 apart, and 0.030 in Mayans. Groups of three or four can differ more. The three Even here sit 0.084 from our Even average.
+`pca_weight` estimates how much each person contributed to the original axes, from 0 to 1. Contributors project too far along those axes, so we subtracted that share. In beta 4, for the 28 Japanese samples it brought the group mean from 0.059 to 0.007 of the published one. The averages use a similar adjustment with a different estimate of its strength, and they draw on more sources. In the beta 4 comparison of 22 groups with at least five people in both, the two means are a median of 0.008 apart, and 0.030 in Mayans. Groups of three or four can differ more. The three Even here sit 0.084 from our Even average.
 
 Twelve ancient genomes, among them NE1, Bar8 and Stuttgart, show their own pull in the published row. For them we measured the share against a prediction made without that person. Five of the twelve sit more than 0.020 from their published row because of that pull, so the distance filter does not apply to them.
 
@@ -162,11 +189,11 @@ Groups such as Greenlanders, Emiratis, Khomani, Kababish and Mexicans from Los A
 
 ### Ancient genomes
 
-The ancient averages come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected the same groups again with beta 6 and placed them on the updated modern axes. The selection criteria below were applied in beta 4. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. The Stuttgart farmer missed that limit because it helped define the original axes, so we kept it and subtracted its own pull. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
+The ancient averages come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected the same groups again with beta 7 and placed them on the updated modern axes. The selection criteria below were applied in beta 4. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. The Stuttgart farmer missed that limit because it helped define the original axes, so we kept it and subtracted its own pull. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
 
 The six period colors follow the archaeological label of each group, so the same period starts at different dates in different regions. Foragers include late hunter-gatherers such as the Jomon. Roman era and later groups everything from the first century CE on, except groups with an Iron Age label.
 
-The axes describe variation among living Europeans, so an ancient group can land beside a modern one it hardly resembles. Yamnaya plots 0.013 from the eastern Finnish average, but the distance is 0.129 on all 25 axes. Corded Ware and Sintashta stay 0.063 and 0.056 from their nearest modern average, Norwegian. Averaging the published Global25 rows of the same genomes puts each of the three within 0.6% of the plot width of the position shown.
+The axes describe variation among living Europeans, so an ancient group can land beside a modern one it hardly resembles. Yamnaya plots 0.013 from the eastern Finnish average, but the distance is 0.129 on all 25 axes. Corded Ware and Sintashta are 0.063 and 0.055 from their nearest modern average, Norwegian.
 
 Most of these genomes also helped train the model. Treat their positions as a description of the panel, not as a test of accuracy. Partial coverage adds noise, so small gaps between ancient groups mean little.
 

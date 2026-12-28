@@ -1,6 +1,6 @@
 import {parseRows} from "./references.js";
 import {color,contours} from "./areas.js";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=6";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=7";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -378,7 +378,7 @@ function stopWorker(){
   clearInterval(timer);
   worker?.terminate();worker=null;prepared=false;
   $("prepare").disabled=!info;
-  $("modelState").textContent="First download · 121 MiB";
+  $("modelState").textContent="First download · 129 MiB";
 }
 function reset(){
   stopWorker();sample=null;demo=false;
@@ -416,7 +416,7 @@ function show({coordinates:values,stats}){
       const dt=document.createElement("dt"),dd=document.createElement("dd");
       dt.textContent=key;dd.textContent=num(value);$("counts").append(dt,dd);
     }
-    if(b)$("accuracy").textContent=(b.source==="genome"?"Distance to the same person’s genome · simulated":"Distance to published G25 · "+b.source)+", n = "+b.n+". Median "+fmt(b.median)+", P95 "+fmt(b.p95)+". Group estimate only.";
+    if(b)$("accuracy").textContent=(b.source==="genome"?"Chip vs. dense openG25 · simulated":"Distance to published G25 · "+b.source)+", n = "+b.n+". Median "+fmt(b.median)+", P95 "+fmt(b.p95)+". Group estimate only.";
   }
   coordinates(output);
   table();showPanel("plot");fit();
@@ -443,7 +443,7 @@ function start(file){
   let last=performance.now(),reading=prepared;
   const started=last;
   try{
-    worker??=new Worker("web/reader.js?v=6");
+    worker??=new Worker("web/reader.js?v=7");
     const current=worker;
     prepared=false;
     const active=()=>current===worker;
@@ -550,7 +550,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=6",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=7",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }

@@ -46,7 +46,8 @@ class Projector:
         self._store = s = wasm.Store()
         module = wasm.Module.from_file(s.engine, str(ROOT / "project.wasm"))
         self._api = api = wasm.Instance(s, module, []).exports(s)
-        for index, name in enumerate(self._data["files"]):
+        # Indices 3, 4 and 5 hold the input, coordinates and file statistics.
+        for index, name in zip((0, 1, 2, 6), self._data["files"], strict=True):
             address = api["address"](s, index)
             length = api["length"](s, index)
             opener = gzip.open if name.endswith(".gz") else open

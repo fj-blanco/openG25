@@ -32,6 +32,14 @@ typedef struct { u8 *core; Columns native,extra; } Table;
 static Map map;
 static u8 kits[KITS] __attribute__((aligned(8)));
 static Gaps gaps;
+// Slot 6 contains the dense extension. Slots 3 through 5 belong to the parser.
+typedef struct {
+    Gaps gaps;
+    u32 tag;
+    double blend, strength, radius, scale[25];
+    float centre[128][25], coeff[128][26][26];
+} Extension;
+static Extension extension;
 static u32 lookup[H], more[H], size[K+1], used[K+1];
 // Markers outside the grid that help fill the gaps of a chip.
 static u32 extras, *xrs, *xpos, *xflags;
@@ -48,12 +56,12 @@ void *memset(void *p,int c,size_t n){u8 *x=p;while(n--)*x++=c;return p;}
 void *memcpy(void *p,const void *q,size_t n){u8 *x=p;const u8 *y=q;while(n--)*x++=*y++;return p;}
 
 API(address) void *address(int index){
-    void *p[]={&map,kits,&gaps,buffer,result,stats};
-    return index>=0&&index<6?p[index]:NULL;
+    void *p[]={&map,kits,&gaps,buffer,result,stats,&extension};
+    return index>=0&&index<7?p[index]:NULL;
 }
 API(length) u32 length(int index){
-    u32 sizes[]={sizeof(map),sizeof(kits),sizeof(gaps),sizeof(buffer),sizeof(result),sizeof(stats)};
-    return index>=0&&index<6?sizes[index]:0;
+    u32 sizes[]={sizeof(map),sizeof(kits),sizeof(gaps),sizeof(buffer),sizeof(result),sizeof(stats),sizeof(extension)};
+    return index>=0&&index<7?sizes[index]:0;
 }
 static u32 hash(u32 rs){return (rs*2654435761u)>>(32-22);}
 static u32 slot(u32 rs){
@@ -83,7 +91,11 @@ API(start) int start(void){
     u32 *head=(void *)kits;
     if(map.tag!=0x3147504f||map.length!=M||map.native!=P||map.kits!=K||
        gaps.tag!=0x31504147||gaps.length!=P||
+       extension.tag!=0x4137474f||extension.gaps.tag!=0x31504147||extension.gaps.length!=P||
+       !(extension.radius>0)||!(extension.blend>=0&&extension.blend<=1)||
+       !(extension.strength>=0&&extension.strength<=1)||
        head[0]!=0x3154494b||head[1]>sizeof(xcalls)||head[2]!=TABLES)return 0;
+    for(int j=0;j<25;j++)if(!(extension.scale[j]>0))return 0;
     extras=head[1];size[K]=head[3];
     u8 *p=kits+16;
     living=p;p+=(M+31)/32*4;
@@ -336,6 +348,35 @@ static void calibrate(double *y,const Refinement *p,const double *gap,double cov
         y[j]+=(1-confidence)*d+(j>=15 ? expansion*y[j] : 0);
     }
 }
+// exp(-x) for nonnegative x. Terms smaller than exp(-45) can be skipped.
+static double decay(double x){
+    if(x>=45)return 0;
+    x*=-1./256.;
+    double s=1.;
+    for(int k=11;k;k--)s=1.+s*x/k;
+    for(int k=0;k<8;k++)s*=s;
+    return s;
+}
+static void field(const double *p,double *shift){
+    double x[25],f[26]={0};
+    for(int i=0;i<25;i++)x[i]=p[i]/extension.scale[i];
+    for(int n=0;n<128;n++){
+        double d[26]={1},r=0;
+        for(int i=0;i<25;i++){
+            d[i+1]=x[i]-extension.centre[n][i];
+            r+=d[i+1]*d[i+1];
+        }
+        double k=decay(.5*r);
+        if(k==0)continue;
+        for(int j=0;j<26;j++){
+            double mult=d[j]*k;
+            for(int i=0;i<26;i++)f[i]+=mult*extension.coeff[n][j][i];
+        }
+    }
+    double weight=f[0]>0?f[0]/(f[0]+extension.radius):0.;
+    for(int i=0;i<25;i++)shift[i]+=extension.strength*weight*f[i+1];
+}
+
 static int project(int k){
     const Table *t=k<0||table[k]<0?NULL:tables+table[k];
     double y[25];
@@ -359,6 +400,7 @@ static int project(int k){
     // Compare each call with the one expected from the point above. The average
     // disagreement estimates the shift for ancestries missing from the first fit.
     double shift[25]={0};
+    int useDense=!t && native*10>=9*P;
     u32 a=0;
     r=0;
     for(u32 i=0;i<M;i++){
@@ -373,7 +415,14 @@ static int project(int k){
             e[j]=map.scale[q/128][50+j]*map.weights[q][50+j];
             z-=(j?y[j-1]:1)*e[j];
         }
-        for(int j=0;j<25;j++)shift[j]+=z*(gaps.scale[q/32][j]*gaps.effect[q][j]);
+        for(int j=0;j<25;j++){
+            double w=gaps.scale[q/32][j]*gaps.effect[q][j];
+            if(useDense){
+                double v=extension.gaps.scale[q/32][j]*extension.gaps.effect[q][j];
+                w+=extension.blend*(v-w);
+            }
+            shift[j]+=z*w;
+        }
         if(listed){row(&t->native,at,b);observe(x,e,b);}
     }
 
@@ -394,10 +443,9 @@ static int project(int k){
     Refinement parts;
     int single=t||native>=.2*P;
     if(!solve(result,single?1:300,&parts))return 0;
-    for(int j=0;j<25;j++){
-        shift[j]/=native;
-        result[j]+=shift[j];
-    }
+    for(int j=0;j<25;j++)shift[j]/=native;
+    if(useDense)field(result,shift);
+    for(int j=0;j<25;j++)result[j]+=shift[j];
     // The chip tables change both terms of the solve. Keep their original calibration.
     if(single && !t)calibrate(result,&parts,shift,(double)native/P);
     for(int j=0;j<25;j++)if(!(mag(result[j])<2))return 0;

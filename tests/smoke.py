@@ -11,7 +11,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from openg25 import Projector
 from openg25.core import ASSETS
 
-def write(path, kit=10, style="four"):
+def write(path, kit=10, style="four", core_only=False):
     rng = random.Random(186)
     with gzip.open(ASSETS / "map.gz") as data, open(path, "w") as f:
         _, length, _, _ = struct.unpack("<4I", data.read(16))
@@ -27,6 +27,8 @@ def write(path, kit=10, style="four"):
             c = flags >> 16 & 31
             a,b = ("ACGT"[flags >> i & 3] for i in [21,23])
             x,y = int(rng.random() < mean/2),int(rng.random() < mean/2)
+            if core_only and not flags & (1<<15):
+                continue
             r = f"rs{rs}" if rs else "."
             if style == "vcf":
                 f.write(f"{c}\t{pos}\t{r}\t{a}\t{b}\t.\tPASS\t.\tGT\t{x}/{y}\n")
@@ -71,8 +73,19 @@ def test():
         dense = model.project(raw)
         assert dense.profile == "Dense" and dense.native == 299820
         assert dense != first
-        assert dense.csv().startswith("OpenG25_scaled,-0.0652885,-0.0796071,-0.0016352")
-        assert dense.csv().endswith("0.0027988,-0.0029919,-0.0017599")
+        assert dense.csv().startswith("OpenG25_scaled,-0.0654377,-0.0802066,-0.0016123")
+        assert dense.csv().endswith("0.0029291,-0.0030443,-0.0018867")
+        write(raw, kit=15, style="vcf")
+        assert dense == model.project(raw)
+        # Omitting sites outside the core changes the detected profile but
+        # must leave all 25 coordinates alone for a chip without imputation.
+        write(raw, kit=8)
+        direct = model.project(raw)
+        write(raw, kit=8, core_only=True)
+        same = model.project(raw)
+        assert direct.profile == "23andMe v3" and same.profile == "Dense"
+        assert same.native == direct.native and same.native >= 269838
+        assert same.coordinates == direct.coordinates
         write(raw)
         assert first == model.project(raw)
         raw.write_text("rs1 1 101 AA\n")
