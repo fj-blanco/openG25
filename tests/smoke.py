@@ -73,8 +73,8 @@ def test():
         dense = model.project(raw)
         assert dense.profile == "Dense" and dense.native == 299820
         assert dense != first
-        assert dense.csv().startswith("OpenG25_scaled,-0.0654377,-0.0802066,-0.0016123")
-        assert dense.csv().endswith("0.0029291,-0.0030443,-0.0018867")
+        assert dense.csv().startswith("OpenG25_scaled,-0.0656362,-0.0802768,-0.0016107")
+        assert dense.csv().endswith("0.0029722,-0.0029261,-0.0020297")
         write(raw, kit=15, style="vcf")
         assert dense == model.project(raw)
         # Omitting sites outside the core changes the detected profile but

@@ -40,6 +40,12 @@ typedef struct {
     float centre[128][25], coeff[128][26][26];
 } Extension;
 static Extension extension;
+// Dense residual and two directions associated with differences in marker coverage.
+typedef struct {
+    float scale[(P+31)/32][25];
+    int8_t effect[P][25];
+} Weights;
+static struct { u32 tag,length; Weights w[3]; } correction;
 static u32 lookup[H], more[H], size[K+1], used[K+1];
 // Markers outside the grid that help fill the gaps of a chip.
 static u32 extras, *xrs, *xpos, *xflags;
@@ -56,12 +62,12 @@ void *memset(void *p,int c,size_t n){u8 *x=p;while(n--)*x++=c;return p;}
 void *memcpy(void *p,const void *q,size_t n){u8 *x=p;const u8 *y=q;while(n--)*x++=*y++;return p;}
 
 API(address) void *address(int index){
-    void *p[]={&map,kits,&gaps,buffer,result,stats,&extension};
-    return index>=0&&index<7?p[index]:NULL;
+    void *p[]={&map,kits,&gaps,buffer,result,stats,&extension,&correction};
+    return index>=0&&index<8?p[index]:NULL;
 }
 API(length) u32 length(int index){
-    u32 sizes[]={sizeof(map),sizeof(kits),sizeof(gaps),sizeof(buffer),sizeof(result),sizeof(stats),sizeof(extension)};
-    return index>=0&&index<7?sizes[index]:0;
+    u32 sizes[]={sizeof(map),sizeof(kits),sizeof(gaps),sizeof(buffer),sizeof(result),sizeof(stats),sizeof(extension),sizeof(correction)};
+    return index>=0&&index<8?sizes[index]:0;
 }
 static u32 hash(u32 rs){return (rs*2654435761u)>>(32-22);}
 static u32 slot(u32 rs){
@@ -91,6 +97,7 @@ API(start) int start(void){
     u32 *head=(void *)kits;
     if(map.tag!=0x3147504f||map.length!=M||map.native!=P||map.kits!=K||
        gaps.tag!=0x31504147||gaps.length!=P||
+       correction.tag!=0x4138474f||correction.length!=P||
        extension.tag!=0x4137474f||extension.gaps.tag!=0x31504147||extension.gaps.length!=P||
        !(extension.radius>0)||!(extension.blend>=0&&extension.blend<=1)||
        !(extension.strength>=0&&extension.strength<=1)||
@@ -377,6 +384,47 @@ static void field(const double *p,double *shift){
     for(int i=0;i<25;i++)shift[i]+=extension.strength*weight*f[i+1];
 }
 
+static void subtractProjection(double *v,const double *axis){
+    double dot=0;
+    for(int j=0;j<25;j++)dot+=v[j]*axis[j];
+    for(int j=0;j<25;j++)v[j]-=dot*axis[j];
+}
+// Estimate the residual from observed markers only. Keep the component
+// perpendicular to both coverage directions, computed for this same file.
+static void refineDense(const double *initial,double *y,u32 native){
+    double sum[3][25]={{0}};
+    u32 r=0;
+    for(u32 i=0;i<M;i++){
+        Site *s=map.sites+i;
+        if(!(s->flags&NATIVE))continue;
+        u32 q=r++;
+        if(calls[i]>=3)continue;
+        double x=(calls[i]-(double)s->mean)*s->inv-map.scale[q/128][50]*map.weights[q][50];
+        double a=x,b=x;
+        for(int j=0;j<25;j++){
+            double w=map.scale[q/128][51+j]*map.weights[q][51+j];
+            a-=initial[j]*w;
+            b-=y[j]*w;
+        }
+        for(int t=0;t<3;t++){
+            const Weights *w=&correction.w[t];
+            for(int j=0;j<25;j++)sum[t][j]+=(t?b:a)*(w->scale[q/32][j]*w->effect[q][j]);
+        }
+    }
+    double factor=(double)P/native;
+    for(int t=1;t<=2;t++){
+        double norm=0;
+        for(int j=0;j<25;j++)norm+=sum[t][j]*sum[t][j];
+        // A zero filter can leave a small residual after 8-bit rounding.
+        // Never turn rounding noise into a unit vector.
+        double scale=norm*factor*factor>4e-8 ? 1./__builtin_sqrt(norm) : 0.;
+        for(int j=0;j<25;j++)sum[t][j]*=scale;
+        if(t==1)subtractProjection(sum[2],sum[1]);
+        subtractProjection(sum[0],sum[t]);
+    }
+    for(int j=0;j<25;j++)y[j]+=factor*sum[0][j];
+}
+
 static int project(int k){
     const Table *t=k<0||table[k]<0?NULL:tables+table[k];
     double y[25];
@@ -444,10 +492,15 @@ static int project(int k){
     int single=t||native>=.2*P;
     if(!solve(result,single?1:300,&parts))return 0;
     for(int j=0;j<25;j++)shift[j]/=native;
-    if(useDense)field(result,shift);
+    double initial[25];
+    if(useDense){
+        memcpy(initial,result,sizeof(initial));
+        field(result,shift);
+    }
     for(int j=0;j<25;j++)result[j]+=shift[j];
     // The chip tables change both terms of the solve. Keep their original calibration.
     if(single && !t)calibrate(result,&parts,shift,(double)native/P);
+    if(useDense)refineDense(initial,result,native);
     for(int j=0;j<25;j++)if(!(mag(result[j])<2))return 0;
     return 1;
 }

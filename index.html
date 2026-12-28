@@ -8,11 +8,11 @@
 <title>openG25</title>
 <link rel="icon" href="web/helix.svg">
 <link rel="stylesheet" href="web/screen.css?v=3">
-<script type="module" src="web/main.js?v=7"></script>
+<script type="module" src="web/main.js?v=8"></script>
 </head>
 <body>
 <main id="window">
-<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>Beta 7</strong>
+<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>Beta 8</strong>
 <button data-info="help" title="Help" aria-label="Help">?</button><button id="maximize" title="Expand window" aria-label="Expand window">□</button><button id="reset" title="Clear sample" aria-label="Clear sample">×</button></header>
 <nav aria-label="Workbench">
 <button id="open"><u>F</u>ile…</button><button data-info="results"><u>B</u>enchmarks</button><button data-info="about"><u>M</u>ethod</button><button data-info="privacy"><u>P</u>rivacy</button><button data-info="help"><u>H</u>elp</button>
@@ -27,7 +27,7 @@
 <button id="choose" class="primary">Open raw file…</button>
 <button id="demo">Try an example</button>
 <p>23andMe, FamilyTreeDNA, MyHeritage, AncestryDNA and dense genotype files.</p>
-<div class="model"><small id="modelState">First download · 129 MiB</small>
+<div class="model"><small id="modelState">First download · 151 MiB</small>
 <button id="prepare" disabled>Load model first</button></div>
 </div>
 <div id="loading" hidden>
@@ -85,7 +85,7 @@
 <input type="file" id="referenceFile" accept=".csv,.txt" hidden>
 <button id="importPanel">Open local CSV…</button>
 <p id="panelError" role="alert"></p>
-<p><a href="assets/modern_scaled.csv?v=7" download>Scaled averages</a> · <a href="assets/modern_unscaled.csv?v=7" download>Unscaled averages</a></p>
+<p><a href="assets/modern_scaled.csv?v=8" download>Scaled averages</a> · <a href="assets/modern_unscaled.csv?v=8" download>Unscaled averages</a></p>
 </article>
 <article id="help" hidden>
 <h2>Open a file</h2>
@@ -93,7 +93,7 @@
 <p>Use four columns (rsID, chromosome, position, genotype) or separate the two alleles into five columns. Save letters such as AG, with tabs, spaces or commas. For a single-sample VCF, include diploid GT calls at reference and variant sites. A variants-only VCF can bias the result.</p>
 <p>The limit is 512 MiB after decompression. You need at least 50,000 matched core SNPs. If you opened this page inside another app, try opening the link directly in Safari, Chrome or Firefox.</p>
 <h2>First download</h2>
-<p>The model is 129 MiB. On a slow connection this can take several minutes. Choose <b>Load model first</b> to finish downloading before you select a file. Keep this tab open. If interrupted, try again. When storage is available, the browser reuses verified parts of the model.</p>
+<p>The model is 151 MiB. On a slow connection this can take several minutes. Choose <b>Load model first</b> to finish downloading before you select a file. Keep this tab open. If interrupted, try again. When storage is available, the browser reuses verified parts of the model.</p>
 <p>If the browser runs out of memory, close other tabs or try a computer. If a ZIP does not open, extract the file and choose the text file inside.</p>
 <h2>Read the plot</h2>
 <p>Click a population to see its regions. Zoom with the mouse wheel, pinch or use + and −. Drag to pan. Fit restores the full view. Search for a region to jump straight to it. Zooming changes the labels and points on the plot. Choose Regional or Detailed in Population distances. The Regional list combines related local samples into one average. Detailed ranks each sample group separately. Zooming has no effect on the ranking.</p>
@@ -102,16 +102,16 @@
 <article id="about" hidden>
 <h2>How openG25 works</h2>
 <p>openG25 estimates a position on 25 scaled genetic axes. We fitted the projection using public genotype panels and published Global25 coordinates. Missing core markers enter a joint least-squares calculation. A second step corrects the position using the calls that the first one fails to explain. On chips that lack many core markers, the other markers of the chip help estimate the missing signal.</p>
-<p>Beta 7 refines the result for dense files using the observed markers and the initial estimate on all 25 axes. It needs no ancestry label. This also works for four older chips with high coverage. Chips that need missing markers estimated still use the beta 6 calculation.</p>
+<p>Beta 8 adjusts dense coordinates for differences in marker coverage. It uses only the calls in your file and needs no ancestry label. This also applies to four older chips with high coverage. Chips that need imputation keep their previous calculation.</p>
 <p>The reader matches autosomal rsIDs and checks alleles on either strand. Files that declare build 37 can also use positions. The closest marker list gives a suggested chip version. Companies sometimes use almost identical lists.</p>
 <h2>Reference panel</h2>
 <p>We projected modern samples with openG25 and averaged them by population. For samples that helped train the model, we adjusted the estimates to account for their influence on the axes. This adjustment only affects the references.</p>
 <p>The overview combines points by sample count. Zoom in to see regions, then local samples. In the distance table, Regional gives Catalonia one entry and the Valencian Community one. Detailed lists each local reference. A close match cannot identify a birthplace. Colored areas show one standard deviation along each main direction of variation. Click a point to check the sample count. Small groups give less stable averages.</p>
 <p>Europe uses a fixed European reference plane. The other views use principal components of modern openG25 averages. Each view has its own axes.</p>
-<p>Tick Ancient to add averages of published ancient genomes, colored by archaeological period. Hover over a diamond, or tap it, to read its name. They are projected onto the modern axes and have no effect on them, or on the distance table. Two groups can overlap on a plot and still differ on the other coordinates. <a href="assets/ancient.csv?v=7" download>Counts, dates and coordinates</a></p>
-<p>Regional averages · <a href="assets/regional.csv?v=7" download>Counts and coordinates</a> · <a href="assets/regional_scaled.csv?v=7" download>Scaled rows</a> · <a href="assets/regional_unscaled.csv?v=7" download>Unscaled rows</a></p>
-<p>Individual samples · <a href="assets/samples.csv?v=7" download>Table with metadata</a> · <a href="assets/samples_scaled.csv?v=7" download>Scaled rows</a> · <a href="assets/samples_unscaled.csv?v=7" download>Unscaled rows</a></p>
-<p>Detailed averages · <a href="assets/populations.csv?v=7" download>Counts and coordinates</a> · <a href="assets/modern_scaled.csv?v=7" download>Scaled rows</a> · <a href="assets/modern_unscaled.csv?v=7" download>Unscaled rows</a></p>
+<p>Tick Ancient to add averages of published ancient genomes, colored by archaeological period. Hover over a diamond, or tap it, to read its name. They are projected onto the modern axes and have no effect on them, or on the distance table. Two groups can overlap on a plot and still differ on the other coordinates. <a href="assets/ancient.csv?v=8" download>Counts, dates and coordinates</a></p>
+<p>Regional averages · <a href="assets/regional.csv?v=8" download>Counts and coordinates</a> · <a href="assets/regional_scaled.csv?v=8" download>Scaled rows</a> · <a href="assets/regional_unscaled.csv?v=8" download>Unscaled rows</a></p>
+<p>Individual samples · <a href="assets/samples.csv?v=8" download>Table with metadata</a> · <a href="assets/samples_scaled.csv?v=8" download>Scaled rows</a> · <a href="assets/samples_unscaled.csv?v=8" download>Unscaled rows</a></p>
+<p>Detailed averages · <a href="assets/populations.csv?v=8" download>Counts and coordinates</a> · <a href="assets/modern_scaled.csv?v=8" download>Scaled rows</a> · <a href="assets/modern_unscaled.csv?v=8" download>Unscaled rows</a></p>
 <p>openG25 estimates can differ from Global25 coordinates. A nearby population describes genetic similarity in this panel. It cannot establish an ancestor or an ethnicity.</p>
 </article>
 <article id="results" hidden>
@@ -122,7 +122,7 @@
 <p>We simulated each chip on the same 44 people from the 1000 Genomes Project. The next table compares two openG25 results for each person, one from the chip and one from the full genome. It measures how closely they agree. Neither result is a published G25 target.</p>
 <div class="sunken"><table><thead><tr><th>Chip</th><th>n</th><th>Median</th><th>P95</th></tr></thead><tbody id="chips"></tbody></table></div>
 <p>The estimate aims at what a full genome would give. Published coordinates made from a chip can differ.</p>
-<p>In beta 7, 295 of the 446 dense results moved closer to their published coordinates. We recalculated the reference averages and plots. Use the same version for both samples when comparing distances. <a href="https://github.com/fj-blanco/openG25/blob/main/METHOD.md#beta-7" target="_blank" rel="noopener noreferrer">Details</a>.</p>
+<p>Compared with beta 7, 314 of 446 dense estimates moved closer to the published coordinates. The median distance fell from 0.01033 to 0.01028. We recalculated the reference averages and plots. Use the same version for both samples when comparing distances. <a href="https://github.com/fj-blanco/openG25/blob/main/METHOD.md#beta-8" target="_blank" rel="noopener noreferrer">Details</a>.</p>
 <p>These are development benchmarks. Northern Lebanon accounts for 219 of the 446 people. The mix of populations, file quality and processing can all affect the result. A chip median cannot tell you the error for one person.</p>
 </article>
 <article id="privacy" hidden>

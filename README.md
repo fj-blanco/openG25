@@ -4,15 +4,15 @@ openG25 estimates 25 genetic coordinates from a raw autosomal DNA file. The coor
 
 [Try openG25 in your browser](https://fj-blanco.github.io/openG25/). Choose **Try an example** to explore the plots without a DNA file. For your own data, drop a text file, a gzip file or a ZIP containing one raw file. Select **Scaled** or **Unscaled** before you copy the row or save a CSV.
 
-The browser downloads the same model for everyone, about 129 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
+The browser downloads the same model for everyone, about 151 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## What changed in beta 7
+## What changed in beta 8
 
-We updated the calculation for dense files. Of 446 people in nine development studies, 295 moved closer to their published Global25 coordinates. The median distance went from 0.01038 to 0.01033. The size of the change varied by study. [See the results and limitations](METHOD.md#beta-7).
+Beta 8 adjusts the dense result for differences in marker coverage. In nine development studies, 314 of 446 estimates moved closer to published Global25 coordinates than in beta 7. The median distance fell from 0.01033 to 0.01028. The change is small and varies by study. [Results and limitations](METHOD.md#beta-8).
 
 The update also applies to 23andMe v3, AncestryDNA v1, FamilyTreeDNA v2 and MyHeritage v1 files that cover at least 90% of the core markers. Other chip profiles keep the beta 6 calculation.
 
-We refreshed the reference averages, individual coordinates and plots, so a nearby population can change rank even if your own coordinates stay the same. Use the same version for both sides of a comparison. [Beta 6 files](https://github.com/fj-blanco/openG25/tree/4490bc9).
+We refreshed the reference averages, individual coordinates and plots, so a nearby population can change rank even if your own coordinates stay the same. Use the same version for both sides of a comparison. [Beta 7 files](https://github.com/fj-blanco/openG25/tree/327e861).
 
 ## Reading the plot
 

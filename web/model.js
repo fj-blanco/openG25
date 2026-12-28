@@ -112,13 +112,13 @@ function streamOf(parts){
 async function loadModel(files){
   status("Starting the projection engine",0);
   const [wasm,raw,cache]=await Promise.all([
-    smallFile("openg25/project.wasm?v=7"),smallFile("assets/blocks.json?v=7"),
+    smallFile("openg25/project.wasm?v=8"),smallFile("assets/blocks.json?v=8"),
     optionalStore(()=>caches.open("openG25-model-1"))
   ]);
   const manifest=JSON.parse(new TextDecoder().decode(raw));
   const api=(await WebAssembly.instantiate(wasm,{})).instance.exports;
   const mem=new Uint8Array(api.memory.buffer);
-  if(files.join(",")!=="map.gz,kits.gz,gaps.gz,dense.gz")stop("Model and page versions differ. Reload the page.");
+  if(files.join(",")!=="map.gz,kits.gz,gaps.gz,dense.gz,refine.gz")stop("Model and page versions differ. Reload the page.");
   const total=files.reduce((t,file)=>t+manifest[file].size,0);
   const ready=files.map(()=>0),retries=files.map(()=>0);
   let last=-Infinity,network=0;
@@ -136,7 +136,7 @@ async function loadModel(files){
     const input=streamOf(blocks(name,manifest[name],cache,(...args)=>progress(i,...args)));
     const data=name.endsWith(".gz")?input.pipeThrough(new DecompressionStream("gzip")):input;
     // Slots 3–5 are reserved for input, coordinates and statistics.
-    const slot=[0,1,2,6][i];
+    const slot=[0,1,2,6,7][i];
     let offset=api.address(slot);
     const end=offset+api.length(slot);
     await each(data,chunk=>{
