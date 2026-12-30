@@ -8,6 +8,8 @@ The reader needs at least 50,000 matching core markers. Use a single diploid sam
 
 ## Benchmarks
 
+Version 1.0.0 uses the beta 8 model and reference panel unchanged. The beta 8 results below apply to both versions.
+
 We measured Euclidean distance to published scaled Global25 coordinates across all 25 axes. A smaller value means closer agreement. P95 gives the distance at the 95th percentile.
 
 | Input | People | Median | P95 |
@@ -34,7 +36,7 @@ These rows overlap. Of the 446 estimates, 314 moved closer to published coordina
 
 We also restricted the same 446 files to the markers on four chips. Compared with beta 7, total squared error fell by 1.24% for 23andMe v3, 1.37% for AncestryDNA v1, 1.30% for FamilyTreeDNA v2 and 1.36% for MyHeritage v1. These are simulated masks. Chips that need imputation, including 23andMe v5, keep their previous calculation. Their distances to a dense openG25 estimate can change because the dense estimate itself has changed.
 
-For the nearest-population check we excluded the development collection from the averages and required at least three remaining samples per group. Regional agreement stayed at 427 of 446. Detailed agreement fell from 388 to 387. Both versions placed the closest published-coordinate match in the top five for all 446 people. A smaller coordinate error can still change the order of near ties.
+For the nearest-population check we excluded the development collection from the averages and required at least three remaining samples per group. Regional agreement stayed at 427 of 446. Detailed agreement fell from 388 to 387. Using the same 490 regional averages, we checked the rank of the nearest beta 8 group when distances were calculated from published Global25 coordinates. It ranked first for 427 people, second for 14, third for four and fourth for one. A smaller coordinate error can still change the order of near ties.
 
 ### Beta 7
 
@@ -240,7 +242,7 @@ The [1000 Genomes population codes](https://www.internationalgenome.org/cell-lin
 
 ### Beta 3 sources
 
-We calculated group averages and plot summaries from two additions. Beta 4 projects them again and leaves out six Estonian Biocentre samples. The MIT license covers the code and documentation. The data sources retain their own terms.
+We calculated group averages and plot summaries from two additions. Beta 4 projects them again and leaves out six Estonian Biocentre samples. The source data retain their own terms. See the [license scope](README.md#license).
 
 * **Estonian Biocentre, 623 samples.** We used the [academic research collections](https://evolbio.ut.ee/) from [Behar et al. (2010)](https://doi.org/10.1038/nature09103), [Yunusbayev et al. (2012)](https://doi.org/10.1093/molbev/msr221), [Behar et al. (2013)](https://digitalcommons.wayne.edu/humbiol_preprints/41/), [Kovacevic et al. (2014)](https://doi.org/10.1371/journal.pone.0105090), [Kushniarevich et al. (2015)](https://doi.org/10.1371/journal.pone.0135820), [Yunusbayev et al. (2015)](https://doi.org/10.1371/journal.pgen.1005068) and [Tambets et al. (2018)](https://doi.org/10.1186/s13059-018-1522-1). Tartu identifies a collection. The 12 Spanish samples from this source have no province assigned and contribute to the regional group for Spain with unspecified origin.
 * **Mount Lebanon study, 393 samples.** We used [Platt et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC8182888/) from the [European Variation Archive](https://www.ebi.ac.uk/ena/browser/view/PRJEB39630) ([ERZ1468073](https://www.ebi.ac.uk/ena/browser/view/ERZ1468073)). The Beirut group (OLC) was sampled in the Greek Orthodox community. NLMM refers to North Lebanese Mountain Maronites.

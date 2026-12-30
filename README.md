@@ -6,7 +6,11 @@ openG25 estimates 25 genetic coordinates from a raw autosomal DNA file. The coor
 
 The browser downloads the same model for everyone, about 151 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## What changed in beta 8
+## Version 1.0.0
+
+This first stable release uses the same model, reader and reference tables as [beta 8](https://github.com/fj-blanco/openG25/tree/4f401690aacd45e5096adbf4be235709517825ab). You can keep your beta 8 coordinates. For reproducible comparisons, record the version, reference panel and scale.
+
+### Changes from beta 7 to beta 8
 
 Beta 8 adjusts the dense result for differences in marker coverage. In nine development studies, 314 of 446 estimates moved closer to published Global25 coordinates than in beta 7. The median distance fell from 0.01033 to 0.01028. The change is small and varies by study. [Results and limitations](METHOD.md#beta-8).
 
@@ -76,4 +80,8 @@ Python and the browser run the same WebAssembly binary. Run `python tests/smoke.
 
 ## License
 
-The [MIT license](LICENSE) covers the original code and documentation. The model weights, reference tables and other data in `assets/` are outside this grant.
+The [MIT license](LICENSE) covers openG25’s original code, documentation and model weights. You may use these in commercial products and websites. Include the copyright and permission notices in copies or substantial portions. A link to [openG25](https://github.com/fj-blanco/openG25) is appreciated.
+
+The inference files in `assets/` are `map.gz`, `kits.gz`, `gaps.gz`, `dense.gz`, `refine.gz`, `blocks.json`, `benchmarks.json` and `scale.json`. The grant covers the project’s own contributions to those files.
+
+Reference tables, individual sample coordinates and plot data are outside this grant. Third-party material retains its own terms. See [sources and credits](METHOD.md#credits).
