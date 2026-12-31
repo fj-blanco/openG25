@@ -1,5 +1,5 @@
-import {catalog,filterRows,individual} from "./catalog.js?v=1.0.1";
-import {parseRows} from "./references.js?v=1.0.1";
+import {catalog,filterRows,individual} from "./catalog.js?v=1.0.2";
+import {parseRows} from "./references.js?v=1.0.2";
 
 const $=id=>document.getElementById(id);
 const showNum=n=>n.toLocaleString("en");

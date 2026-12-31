@@ -50,16 +50,21 @@ async function each(stream, callback){
     }
   } finally {reader.releaseLock();}
 }
-importScripts("model.js?v=1.0.1");
+importScripts("model.js?v=1.0.2","chips.js?v=1.0.2");
 let engine;
-async function run({file,files,errors}){
+async function run({file,files,errors,provider},retry37=false){
   if(!engine)engine=await loadModel(files);
   if(!file){postMessage({ready:true});return;}
   const {api,mem}=engine;
   let last=85;
   status("Reading your file locally",86);
   api.clear();
+  if(retry37){
+    const build=new TextEncoder().encode("# GRCh37\n");
+    mem.set(build,api.address(3));api.feed(build.length);
+  }
   const {stream,size,checksum}=await openFile(file);
+  const chip=chipReader(provider);
   let n=0,hash=-1,nextReport=0;
   await each(stream,chunk=>{
     n+=chunk.length;
@@ -67,6 +72,7 @@ async function run({file,files,errors}){
     if(checksum!==undefined)for(const byte of chunk)hash=(hash>>>8)^crc[(hash^byte)&255];
     for(let i=0;i<chunk.length;i+=65536){
       const part=chunk.subarray(i,i+65536);
+      chip.feed(part);
       mem.set(part,api.address(3));api.feed(part.length);
     }
     const p=size?86+Math.floor(n/size*7):86;
@@ -82,9 +88,19 @@ async function run({file,files,errors}){
   const unpack=i=>[...new Float64Array(mem.buffer,api.address(i),api.length(i)/8)];
   const stats=unpack(5), coordinates=unpack(4);
   api.clear();
+  const detected=await chip.finish();
+  if(retry37){
+    if(detected?.evidence!=="probes"||detected.declared)stop("Marker list changed. Reopen the original file.");
+    detected.inferred=true;
+  }else if(code===2 && stats[0] && detected?.evidence==="probes" && !detected.declared){
+    // The full ordered probe/position list matches the GRCh37 reference.
+    // Reopen locally only after a failed projection. Never retry by brand.
+    return run({file,files,errors,provider},true);
+  }
+  if(code && detected && code===2 && !stats[0])stop(detected.source+" needs a raw chip file with genotype calls in the fourth column. A marker list alone has no DNA calls.");
   if(code)stop(errors[code]+" ("+stats[2].toLocaleString("en")+" core SNPs)");
   if(!coordinates.every(Number.isFinite))stop("The projection is unstable.");
-  postMessage({stats,coordinates});
+  postMessage({stats,coordinates,detected});
 }
 onmessage=e=>run(e.data).catch(err=>{
   const message=!engine&&err instanceof RangeError?

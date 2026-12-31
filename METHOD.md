@@ -2,7 +2,7 @@
 
 The model estimates a point on 25 scaled axes. It matches autosomal markers by rsID, checks both strands and uses positions for some build 37 records. It solves a masked projection on 299,820 core markers, then adds a correction from the calls that projection fails to explain. For chips that lack many core markers, it also uses the other markers of the chip to estimate the missing signal.
 
-The reader accepts 23andMe, FamilyTreeDNA, MyHeritage and AncestryDNA layouts. It suggests a chip version from the marker list. Several companies use closely related arrays, so the version can be ambiguous.
+The reader accepts 23andMe, FamilyTreeDNA, MyHeritage, AncestryDNA, WeGene and 23MoFang layouts. It suggests a chip version from the marker list. Several companies use closely related arrays, so the version can be ambiguous.
 
 The reader needs at least 50,000 matching core markers. Use a single diploid sample with explicit calls. Four-column files give the rsID, chromosome, position and allele pair. Five-column files give each allele in a separate field. Single-sample VCF files need GT calls at reference and variant sites. A variants-only export can bias the result. The uncompressed file limit is 512 MiB.
 
@@ -18,6 +18,24 @@ We measured Euclidean distance to published scaled Global25 coordinates across a
 | GSA, measured against genome targets | 66 | 0.01021 | 0.01445 |
 
 The nine studies include 219 people from northern Lebanon. The 66 Ukrainian arrays repeat people from the larger comparison. These development results describe groups. They cannot give an error bar for your file.
+
+### Chinese chip exports
+
+We tested the four-column raw file layout with synthetic genotypes. Use the original autosomal chip file with marker ID, chromosome, position and allele pair. We recommend retaining the reference build in the header. The web app checks for provider names in header comments. A manual selection supplies a label when the source is missing. The label has no effect on the projection.
+
+**WeGene.** The [public marker list from March 2016](https://mirror.wegene.com/question/374?sort=ASC&sort_key=add_time) contains 556,750 autosomal rows. We could supply calls for 440,843 sites from the same 44 genomes used for the other simulations. We left the rest missing. The engine found 212,530 core calls and used the existing 23andMe v4 calculation because of marker overlap. In the browser, only a match to the ordered IDs and positions of the 2016 list with that calculation qualifies for the WeGene simulation label.
+
+The distance to the same person's dense openG25 result had a median of 0.00481 and P95 of 0.00646. Across 490 regional averages, 42 of 44 retained their first match and 44 of 44 ranked it first or second. These results describe the simulated marker set. They do not measure error against published Global25 or validate current WeGene products.
+
+**23MoFang.** The [v1](https://static.23mofang.com/paper/23MoFangWhitePaper1-1.pdf#page=14) and [v2 white papers](https://static.23mofang.com/paper/23MoFangWhitePaper-Chipsv2-180621.pdf#page=14) describe a four-column GRCh37 export. An unlabelled file that starts with the eleven positions in their example is shown as a possible match only. We have no verified manufacturer list or paired 23MoFang measurements.
+
+We used the [Mothdna conversion table](https://github.com/Mothdna/Admix-container/tree/534bdcf11591739dab962967bbc6eb22b797a8c8) as a proxy. It includes 10 of the 11 example positions. The table could combine revisions. Of 771,330 autosomal positions we could simulate 320,369, including 179,335 core markers. Using internal probe IDs and GRCh37 positions, the median distance to dense openG25 was 0.00705 and P95 was 0.00927. The closest match stayed first for 41 of 44 people and among the first two for 44 of 44.
+
+Some exports use internal IDs beginning with a lowercase a. If too few markers match, the browser can retry a file that lacks a build using GRCh37. This requires an exact match to the full ordered list of internal IDs and positions. Selecting the provider alone never triggers this. Python users need to keep an explicit GRCh37 header for positional matching.
+
+### Comparing your own rows
+
+The local comparison uses Euclidean distance across 25 scaled axes and the 507 current regional averages. The published figures used 490 averages after excluding the development samples. The nearest group can change with the reference panel. Pasting your own coordinates never adds them to these benchmarks.
 
 ### Beta 8
 

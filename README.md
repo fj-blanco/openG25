@@ -8,11 +8,19 @@ openG25 is an independent open-source project. It is not affiliated with or endo
 
 The browser downloads the same model for everyone, about 151 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## Version 1.0.1
+## Version 1.0.2
 
-Projection version 1.0.0. You can keep your v1.0.0 coordinates. This update adds a separate ancient distance table. It also labels the former Moldovan reference by its collection site, Căplani. The same ten samples contribute to that average.
+Projection version 1.0.0. You can keep your v1.0.0 coordinates. This update adds WeGene and 23MoFang to the file picker. Benchmarks now includes six figures and a local comparison with your own Global25 row.
 
 For reproducible comparisons, record the version, panel and scale. The middle number changes when the projection changes. The last number covers the site, catalog and documentation. Incompatible changes start a new major version.
+
+### Benchmarks and chip files
+
+[See the six figures and chip results](https://fj-blanco.github.io/openG25/#benchmarks). The figures retain the beta 8 labels. Version 1.0.0 uses the same projection. To compare a result with your own Global25 coordinates, open a raw file or paste an openG25 row. Choose **Compare with Global25…** and paste the other row in the correct scale. Both rows stay on your device.
+
+The web app supports the four-column autosomal chip exports from **WeGene (微基因)** and **23MoFang (23魔方)**. Use the original text file. Leave **Chip source** on Auto detect if the company is in the header. You can also select it manually. This labels the file without changing the calculation.
+
+The [WeGene simulation](METHOD.md#chinese-chip-exports) uses one list from March 2016. The 23MoFang simulation uses a community marker table of unknown chip version. Neither simulation measures accuracy on real customer files.
 
 ### Changes from beta 7 to beta 8
 
@@ -83,6 +91,8 @@ print(result.profile, result.native)
 print(result.csv())
 print(result.csv(scale="unscaled"))
 ```
+
+Python reports the internal marker profile used for the calculation. For example, a WeGene file can use the 23andMe v4 profile. The website checks the provider separately.
 
 Use `result.coordinates` and `result.unscaled` for the two numeric tuples. For a batch, create one `openg25.Projector()` and call its `project(path)` method for each file.
 

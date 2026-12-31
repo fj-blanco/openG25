@@ -1,7 +1,8 @@
-import {historyPanel} from "./history.js?v=1.0.1";
-import {parseRows} from "./references.js?v=1.0.1";
-import {color,contours} from "./areas.js?v=1.0.1";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=1.0.1";
+import {benchmarks} from "./bench.js?v=1.0.2";
+import {historyPanel} from "./history.js?v=1.0.2";
+import {parseRows} from "./references.js?v=1.0.2";
+import {color,contours} from "./areas.js?v=1.0.2";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=1.0.2";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -23,6 +24,9 @@ const historyTools=historyPanel({
 });
 let zoom=1, dx=0, dy=0, drawn=[], selected, hovered, exporting=false, demo=false;
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+const performanceTools=benchmarks({
+  current:()=>demo?null:sample,regional:()=>pooled,factors:()=>factors,distance,row
+});
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
 const short=name=>local?name:longName(name);
 function row(parent,values){
@@ -401,7 +405,7 @@ function stopWorker(){
 }
 function reset(){
   stopWorker();sample=null;demo=false;pasted="";
-  historyTools.reset();
+  historyTools.reset();performanceTools.clear();
   if(local)changePanel(builtIn);
   $("picker").value=$("find").value=$("coords").value="";
   for(const id of ["profile","match","counts","accuracy","err"])$(id).replaceChildren();
@@ -417,8 +421,9 @@ function coordinates(format){
   $("coords").value=label+"_"+format+","+values.map(v=>v.toFixed(format==="scaled"?7:8)).join(",");
 }
 for(const id of ["scaled","unscaled"])$(id).onclick=()=>coordinates(id);
-function show({coordinates:values,stats}){
+function show({coordinates:values,stats,detected}){
   sample=values;
+  $("checkResult").hidden=demo;
   rerank();
   if(!local)$("region").value=ranked[0].eu?"Classic":"World";
   phase("loaded");
@@ -433,15 +438,34 @@ function show({coordinates:values,stats}){
   }else{
     const [rows,matched,native,k,score,alt,conflicts,incompatible]=stats;
     const {name,benchmark:b}=info.profiles[k];
-    $("profile").textContent=name;
-    $("match").textContent=k===0?"Broad coverage of the core panel.":k===17?"Partial coverage. No matching chip benchmark.":
-      "Closest marker list ("+(score*100).toFixed(1)+"% similarity)."+(alt?" Also close to "+info.profiles[alt].name+".":"");
+    if(detected){
+      const {source,evidence}=detected;
+      const verified=evidence==="list";
+      $("profile").textContent=(evidence==="prefix"?"Possible ":"")+source+(verified?" · March 2016":"");
+      $("match").textContent={
+        header:"Source from file header. Chip version unknown.",
+        selected:"Source selected manually. Chip version unknown.",
+        prefix:"First markers match the example in the 23MoFang white paper. Source unconfirmed.",
+        list:"Exact match to the published autosomal marker list.",
+        probes:detected.inferred?"GRCh37 inferred from an exact match to the Mothdna probe list.":"Matches the Mothdna probe list. Chip version unknown.",
+        rsids:"Matches the Mothdna rsID list. Chip version unknown."
+      }[evidence];
+      $("accuracy").textContent=verified && name==="23andMe v4" && "1.0.0"==="1.0.0"?
+        "2016 list vs. dense openG25 · simulated, n = 44. Median 0.00481, P95 0.00646. Group estimate only.":
+        evidence==="probes" && name==="Unrecognized array" && "1.0.0"==="1.0.0"?
+        "Community list vs. dense openG25 · simulated, n = 44. Median 0.00705, P95 0.00927. Chip accuracy unverified.":
+        "No benchmark for this marker set. You can compare your own Global25 row below.";
+    }else{
+      $("profile").textContent=name;
+      $("match").textContent=k===0?"Broad coverage of the core panel.":k===17?"Partial coverage. No matching chip benchmark.":
+        "Closest marker list ("+(score*100).toFixed(1)+"% similarity)."+(alt?" Also close to "+info.profiles[alt].name+".":"");
+    }
     for(const [key,value] of [["Autosomal rows",rows],["Matched SNP calls",matched],["Core SNPs",native],["Conflicting sites",conflicts],["Incompatible rows",incompatible]]){
       if(!value)continue;
       const dt=document.createElement("dt"),dd=document.createElement("dd");
-      dt.textContent=key;dd.textContent=num(value);$("counts").append(dt,dd);
+      dt.textContent=key;dd.textContent=num(value)+(key==="Core SNPs"?" ("+(100*value/299820).toFixed(1)+"%)":"");$("counts").append(dt,dd);
     }
-    if(b)$("accuracy").textContent=(b.source==="genome"?"Chip vs. dense openG25 · simulated":"Distance to published G25 · "+b.source)+", n = "+b.n+". Median "+fmt(b.median)+", P95 "+fmt(b.p95)+". Group estimate only.";
+    if(b&&!detected)$("accuracy").textContent=(b.source==="genome"?"Chip vs. dense openG25 · simulated":"Distance to published G25 · "+b.source)+", n = "+b.n+". Median "+fmt(b.median)+", P95 "+fmt(b.p95)+". Group estimate only.";
   }
   coordinates(output);
   table();showPanel("plot");fit();
@@ -454,7 +478,9 @@ function open(file){
   if(file)start(file);
 }
 function start(file){
+  const provider=$("provider").value;
   if(!prepared)reset();
+  if(file)$("provider").value="";
   if(!info||!planes)return fail("Reference data unavailable. Reload the page.");
   if(!window.Worker||!window.WebAssembly||!window.DecompressionStream||!window.crypto?.subtle||!Blob.prototype.stream)
     return fail("Open the HTTPS link directly in a current browser such as Safari, Chrome or Firefox.");
@@ -468,7 +494,7 @@ function start(file){
   let last=performance.now(),reading=prepared;
   const started=last;
   try{
-    worker??=new Worker("web/reader.js?v=1.0.1");
+    worker??=new Worker("web/reader.js?v=1.0.2");
     const current=worker;
     prepared=false;
     const active=()=>current===worker;
@@ -505,13 +531,13 @@ function start(file){
     };
     worker.onerror=()=>{if(active())fail("The worker stopped. Close other tabs and retry in a current browser outside this app.");};
     worker.onmessageerror=()=>{if(active())fail("Cannot read this file. Download it to this device first.");};
-    worker.postMessage({file,files:info.files,errors:info.errors});
+    worker.postMessage({file,provider,files:info.files,errors:info.errors});
   }catch{fail("Cannot start the reader. Open this site in your browser and choose a file saved on this device.");}
 }
 $("prepare").onclick=()=>start(null);
 for(const id of ["reset","clear","cancel"])$(id).onclick=()=>{
   if(local)changePanel(builtIn);
-  reset();
+  $("provider").value="";reset();
 };
 for(const id of ["choose","drop","open","another"])$(id).onclick=()=>$("picker").click();
 $("picker").onchange=()=>open($("picker").files[0]);
@@ -538,6 +564,8 @@ document.ondrop=e=>{
 $("maximize").onclick=()=>document.body.classList.toggle("full");
 for(const button of document.querySelectorAll("[data-info]"))button.onclick=()=>{
   const id=button.dataset.info;
+  $("dialog").classList.toggle("wide",id==="results");
+  if(id==="results")performanceTools.open(button.id==="checkResult"?"compareResults":"denseResults");
   $("panelError").textContent="";
   for(const el of document.querySelectorAll("article"))el.hidden=el.id!==id;
   $("title").textContent=id==="results"?"Benchmarks":id[0].toUpperCase()+id.slice(1);
@@ -575,7 +603,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=1.0.1",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=1.0.2",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }
@@ -614,6 +642,11 @@ try{
       status("Ancient references unavailable. Reload to try again.");
     });
   refreshNames();
-  for(const {name,benchmark:b} of info.profiles)if(b)row($(b.source==="genome"?"chips":"metrics"),[name,b.n,fmt(b.median),fmt(b.p95)]);
+  for(const {name,benchmark:b} of info.profiles)if(b && b.source!=="genome")row($("metrics"),[name,b.n,fmt(b.median),fmt(b.p95)]);
   reset();
+  function showLinkedResults(){
+    if(location.hash==="#benchmarks")document.querySelector('nav [data-info="results"]').click();
+  }
+  window.addEventListener("hashchange",showLinkedResults);
+  showLinkedResults();
 }catch{fail("Cannot load reference data. Use a web server to open this page.");}
