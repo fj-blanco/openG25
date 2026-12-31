@@ -1,6 +1,7 @@
-import {parseRows} from "./references.js";
-import {color,contours} from "./areas.js";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=8";
+import {historyPanel} from "./history.js?v=1.0.1";
+import {parseRows} from "./references.js?v=1.0.1";
+import {color,contours} from "./areas.js?v=1.0.1";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=1.0.1";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -8,6 +9,18 @@ const status = s => $("status").textContent=s;
 const chart=$("chart"), ctx=chart.getContext("2d");
 let allPoints=[],nested,pooled=[],builtIn=[],local=false,spread,regions,groups,factors,output="scaled";
 let people=[], ancients=[], ranked=[], planes, info, worker, sample=null;
+let pasted="";
+const tabs=["plot","distances","past"];
+const historyTools=historyPanel({
+  download,notice:status,factors:()=>factors,
+  target:()=>sample?{v:sample,name:pasted||(demo?"Example":"OpenG25_scaled")}:null,
+  focus:p=>p?focusOn(p):!local,
+  applyTarget:p=>{
+    pasted=p.name;demo=false;
+    show({coordinates:p.v});
+    showPanel("distances");
+  }
+});
 let zoom=1, dx=0, dy=0, drawn=[], selected, hovered, exporting=false, demo=false;
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
@@ -22,6 +35,9 @@ function download(name,data){
   a.download=name; a.href=URL.createObjectURL(data);a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
+function closest(){
+  return (local?"Closest local row · ":"Closest modern reference · ")+short(ranked[0].name)+" ("+fmt(ranked[0].d)+")";
+}
 function rerank(){
   const rows=local||$("resolution").value==="detail"?people:pooled;
   ranked=sample?rows.map(p=>({...p,d:distance(p.v,sample)})).sort((a,b)=>a.d-b.d):rows;
@@ -30,16 +46,19 @@ function rerank(){
 }
 $("resolution").onchange=()=>{
   rerank();showPanel("distances");
-  if(sample)status("Closest reference: "+short(ranked[0].name)+" ("+fmt(ranked[0].d)+")");
+  if(sample)status(closest());
 };
 function showPanel(id){
   const plot=id==="plot";
-  $("graph").hidden=!plot;$("list").hidden=plot;
-  for(const tab of ["plot","distances"]){
+  $("graph").hidden=!plot;$("list").hidden=id!=="distances";
+  $("ancientList").hidden=id!=="past";
+  for(const tab of tabs){
     $(tab).classList.toggle("on",id===tab);
     $(tab).setAttribute("aria-pressed",id===tab);
   }
-  if(plot)draw();else {table();$("nref").textContent=ranked.length+(local?" local rows":" populations");}
+  if(plot)draw();
+  else if(id==="past")historyTools.rank();
+  else {table();$("nref").textContent=ranked.length+(local?" local rows":" populations");}
 }
 function table(){
   $("neighbors").replaceChildren();
@@ -368,7 +387,7 @@ $("export").onclick=()=>{
   const text=["rank,population,n,distance",...ranked.map((p,i)=>[i+1,p.name,p.n,p.d.toFixed(7)].join(","))];
   download("openG25-distances.csv",new Blob([text.join("\n")],{type:"text/csv"}));
 };
-for(const id of ["plot","distances"])$(id).onclick=()=>showPanel(id);
+for(const id of tabs)$(id).onclick=()=>showPanel(id);
 function phase(which){
   for(const id of ["empty","loading","loaded"])$(id).hidden=id!==which;
   $("err").hidden=true;$("open").disabled=which==="loading";
@@ -381,7 +400,9 @@ function stopWorker(){
   $("modelState").textContent="First download · 151 MiB";
 }
 function reset(){
-  stopWorker();sample=null;demo=false;
+  stopWorker();sample=null;demo=false;pasted="";
+  historyTools.reset();
+  if(local)changePanel(builtIn);
   $("picker").value=$("find").value=$("coords").value="";
   for(const id of ["profile","match","counts","accuracy","err"])$(id).replaceChildren();
   rerank();if(!local)$("region").value="Classic";$("you").hidden=true;
@@ -392,7 +413,8 @@ function coordinates(format){
   for(const id of ["scaled","unscaled"])$(id).setAttribute("aria-pressed",id===format);
   if(!sample)return;
   const values=format==="scaled"?sample:sample.map((x,i)=>x/factors[i]);
-  $("coords").value=(demo?"Example_":"OpenG25_")+format+","+values.map(v=>v.toFixed(format==="scaled"?7:8)).join(",");
+  const label=pasted?pasted.replace(/_(un)?scaled$/i,""):demo?"Example":"OpenG25";
+  $("coords").value=label+"_"+format+","+values.map(v=>v.toFixed(format==="scaled"?7:8)).join(",");
 }
 for(const id of ["scaled","unscaled"])$(id).onclick=()=>coordinates(id);
 function show({coordinates:values,stats}){
@@ -401,8 +423,11 @@ function show({coordinates:values,stats}){
   if(!local)$("region").value=ranked[0].eu?"Classic":"World";
   phase("loaded");
   $("you").hidden=false;
-  $("you").lastChild.textContent=demo?" Example":" Your sample";
-  if(demo){
+  $("you").lastChild.textContent=demo?" Example":pasted?" Pasted row":" Your sample";
+  if(pasted){
+    $("profile").textContent="Pasted coordinates";
+    $("match").textContent=pasted+" · 25 axes. No raw file was read.";
+  }else if(demo){
     $("profile").textContent="Example coordinates";
     $("match").textContent="A synthetic point between French Brittany and Italian Tuscany. No DNA file was used.";
   }else{
@@ -420,7 +445,7 @@ function show({coordinates:values,stats}){
   }
   coordinates(output);
   table();showPanel("plot");fit();
-  status((demo?"Example":"Complete")+" · Closest reference: "+short(ranked[0].name)+" ("+fmt(ranked[0].d)+")");
+  status((demo?"Example":"Complete")+" · "+closest());
 }
 function fail(message){
   reset();$("err").textContent=message;$("err").hidden=false;status("Stopped · "+message);
@@ -443,7 +468,7 @@ function start(file){
   let last=performance.now(),reading=prepared;
   const started=last;
   try{
-    worker??=new Worker("web/reader.js?v=8");
+    worker??=new Worker("web/reader.js?v=1.0.1");
     const current=worker;
     prepared=false;
     const active=()=>current===worker;
@@ -534,7 +559,7 @@ function changePanel(rows){
   $("restorePanel").disabled=!local;
   $("panelError").textContent=$("find").value="";
   refreshNames();fit();table();showPanel($("graph").hidden?"distances":"plot");
-  status(sample?"Closest reference: "+short(ranked[0].name)+" ("+fmt(ranked[0].d)+")":"Ready");
+  status(sample?closest():"Ready");
 }
 $("restorePanel").onclick=()=>{changePanel(builtIn);$("dialog").close();};
 $("importPanel").onclick=()=>$("referenceFile").click();
@@ -550,7 +575,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=8",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=1.0.1",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }
@@ -565,11 +590,12 @@ try{
   builtIn=people;nested=subgroups;
   const views={E:"Classic",N:"Northwest",S:"South",T:"East",W:"World"};
   const year=y=>y<0?-y+" BCE":y+" CE";
-  ancients=oldCSV.trim().split(/\r?\n/).slice(1).map(s=>{
+  const allGroups=oldCSV.trim().split(/\r?\n/).slice(1).map(s=>{
     const [name,n,from,to,period,where,...v]=s.split(",");
     const dates=from===""?"":from===to?year(+from):+from<0&&+to<0?-from+"–"+year(+to):+from>0?from+"–"+year(+to):year(+from)+"–"+year(+to);
     return {name,n:+n,dates,period,ancient:true,views:[...where].map(k=>views[k]),v:v.map(Number)};
   });
+  ancients=allGroups.filter(p=>p.views.length);
   const byName=new Map(overview(builtIn,nested.World).map(p=>[p.name,p]));
   pooled=regionalCSV.trim().split(/\r?\n/).slice(1).map(s=>{
     const [name,n,eu,...v]=s.split(",");
@@ -579,7 +605,14 @@ try{
     return {...p,v:v.map(Number)};
   });
   if(byName.size)throw Error();
-  $("panels").disabled=false;
+  $("panels").disabled=$("paste").disabled=false;
+  // Fetch the same public files for everyone, independently of any input.
+  Promise.all([asset("samples.csv"),asset("ancient-index.json"),asset("aadr_groups.csv")])
+    .then((data)=>historyTools.setup(allGroups,...data))
+    .catch(()=>{
+      $("past").title="Ancient data unavailable. Reload the page.";
+      status("Ancient references unavailable. Reload to try again.");
+    });
   refreshNames();
   for(const {name,benchmark:b} of info.profiles)if(b)row($(b.source==="genome"?"chips":"metrics"),[name,b.n,fmt(b.median),fmt(b.p95)]);
   reset();

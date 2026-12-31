@@ -15,6 +15,7 @@ export function overview(points,groups){
 }
 
 const aliases={
+  Moldova_Caplani:"Moldova · Căplani (Ștefan Vodă)",
   Lebanese_Maronite_North_Mountains:"North Lebanese Mountain Maronites",
   Lebanese_Orthodox_Christian_Beirut:"Lebanese Christians (Beirut, OLC)",
   Turkish_Unspecified:"Turkey (region unspecified)",
@@ -43,10 +44,11 @@ export function longName(s){return Object.hasOwn(aliases,s)?aliases[s]:s.replace
 export function normal(s){
   return s.replace(/_/g," ").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 }
-const aliasesSearch={Spanish_Catalonia:"catalunya cataluna cataluña",Spanish_Valencian_Community:"comunitat valenciana comunidad valenciana",Spanish_Alacant:"alicante",Spanish_Girona:"gerona",Spanish_Cataluna:"catalonia catalunya"};
+const aliasesSearch={Moldova_Caplani:"Moldovan Moldavian Kaplani",Spanish_Catalonia:"catalunya cataluna cataluña",Spanish_Valencian_Community:"comunitat valenciana comunidad valenciana",Spanish_Alacant:"alicante",Spanish_Girona:"gerona",Spanish_Cataluna:"catalonia catalunya"};
 export const matches=(p,q)=>normal(p.name).includes(q)||normal(longName(p.name)).includes(q)||
   (Object.hasOwn(aliasesSearch,p.name)&&normal(aliasesSearch[p.name]).includes(q));
 export function labelFor(s){
+  if(s==="Moldova_Caplani")return "Căplani";
   if(s==="Spanish_Alacant")return "Alicante";
   if(s==="Greek_Central_Macedonia")return "Greek Macedonia";
   if(s==="Italian_North")return "Northern Italy";

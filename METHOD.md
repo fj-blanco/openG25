@@ -143,6 +143,9 @@ Across the 150 people in the seven original studies, squared error fell 2% but t
 
 ## Population averages
 
+The row previously named `Moldovan` is now `Moldova_Caplani`. [Jeong et al. (2019)](https://doi.org/10.1038/s41559-019-0878-2) report these ten participants as Moldavian, sampled in Căplani, Ștefan Vodă, Moldova. We use the locality because this collection covers one village. The name describes where the samples were collected. The coordinates are unchanged.
+
+
 We reprojected the modern genotypes with beta 8, kept the same people and panel corrections, and averaged their coordinates within each group. The panel covers 536 detailed groups, including 127 in the Europe view. The CSV files contain these estimates. Some samples also contributed to model development.
 
 We include groups with at least three samples. Ireland has seven, Galicia eight and Castilla-La Mancha six. One person can move a small average appreciably. These are sample means. A nearby point cannot establish where your family lived.
@@ -210,7 +213,13 @@ Groups such as Greenlanders, Emiratis, Khomani, Kababish and Mexicans from Los A
 
 ### Ancient genomes
 
-The ancient averages come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected the same groups again with beta 8 and placed them on the updated modern axes. The selection criteria below were applied in beta 4. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. The Stuttgart farmer missed that limit because it helped define the original axes, so we kept it and subtracted its own pull. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
+The 50 averages on the plots come from published genomes in the Allen Ancient DNA Resource (v54.1 genotypes, v66 dates and quality flags). We projected the same groups again with beta 8 and placed them on the updated modern axes. The selection criteria below were applied in beta 4. We kept genomes with at least 40% of the core markers whose estimate fell within 0.020 of the published Global25 row, which screens out wrong genotype links. The Stuttgart farmer missed that limit because it helped define the original axes, so we kept it and subtracted its own pull. Genomes that AADR marks as questionable or critical were removed, along with one of each pair of close relatives. Groups need at least three genomes and a mean that moves by no more than 0.010 when any one of them is removed.
+
+The Ancient tab adds two distance-only averages from the individual table. France Grand Est IA2 and France Mesolithic each use the exact AADR group and equal weights. For both new panels, we omit people outside the unrelated subset when an exact Akbari ID is available. We checked for reported relatives within each of the two French groups and the same 0.010 leave-one-out limit.
+
+The **AADR averages** list is separate. We take equal means of published openG25 individuals with a positive date in years before 1950 and the same AADR group ID. We omit people with family annotations, flagged group labels and groups spanning several countries. At least five samples must remain. Their central dates must span at most 800 years. Dropping any one person must move the average by at most 0.010. Family annotations are incomplete. These filters cannot guarantee that everyone is unrelated. The date range is the span of sample date estimates, rounded to decades. It does not describe the duration of a culture. See [members](assets/aadr_members.csv).
+
+The **Akbari** filter matches 5,105 genetic version IDs in [Supplementary Table 1](https://static-content.springer.com/esm/art%3A10.1038%2Fs41586-026-10358-1/MediaObjects/41586_2026_10358_MOESM3_ESM.xlsx) of [Akbari et al. (2026)](https://doi.org/10.1038/s41586-026-10358-1). The paper analyzed 15,836 ancient individuals. Our subset covers previously published people, including 351 for whom the study reports additional data in [ENA project PRJEB106907](https://www.ebi.ac.uk/ena/browser/view/PRJEB106907). All coordinates use AADR genotypes. They do not include the new measurements. An ID match alone does not imply identical genotype calls. The individual archive includes relatives.
 
 The six period colors follow the archaeological label of each group, so the same period starts at different dates in different regions. Foragers include late hunter-gatherers such as the Jomon. Roman era and later groups everything from the first century CE on, except groups with an Iron Age label.
 

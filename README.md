@@ -8,9 +8,11 @@ openG25 is an independent open-source project. It is not affiliated with or endo
 
 The browser downloads the same model for everyone, about 151 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## Version 1.0.0
+## Version 1.0.1
 
-This first stable release uses the same model, reader and reference tables as [beta 8](https://github.com/fj-blanco/openG25/tree/4f401690aacd45e5096adbf4be235709517825ab). You can keep your beta 8 coordinates. For reproducible comparisons, record the version, reference panel and scale.
+Projection version 1.0.0. You can keep your v1.0.0 coordinates. This update adds a separate ancient distance table. It also labels the former Moldovan reference by its collection site, Căplani. The same ten samples contribute to that average.
+
+For reproducible comparisons, record the version, panel and scale. The middle number changes when the projection changes. The last number covers the site, catalog and documentation. Incompatible changes start a new major version.
 
 ### Changes from beta 7 to beta 8
 
@@ -26,7 +28,7 @@ Click **Spanish** to see regions such as Galicia and the Valencian Community. Cl
 
 ## Population averages
 
-The panel includes 7,839 samples. In **Population distances**, choose the level of detail you want.
+The modern averages use 7,839 people. In **Modern**, choose the level of detail you want.
 
 | View | Averages | Download |
 | --- | ---: | --- |
@@ -39,9 +41,25 @@ To compare against your own references, select **References…** and choose the 
 
 A small difference can change which group comes first. Check the distances to several neighbors, especially for small groups. See [methods and benchmarks](METHOD.md) for details.
 
+## Coordinate downloads
+
+| Reference set | Rows | CSV without headers |
+|---|---:|---|
+| Modern averages, detailed | 536 | [Scaled](assets/modern_scaled.csv) · [Unscaled](assets/modern_unscaled.csv) |
+| Modern averages, regional | 507 | [Scaled](assets/regional_scaled.csv) · [Unscaled](assets/regional_unscaled.csv) |
+| Ancient averages, curated | 52 | [Scaled](assets/ancient_scaled.csv) · [Unscaled](assets/ancient_unscaled.csv) |
+| Ancient averages by AADR group | 185 | [Scaled](assets/aadr_groups_scaled.csv) · [Unscaled](assets/aadr_groups_unscaled.csv) |
+| Modern individuals | 3,614 | [Scaled](assets/modern_individuals_scaled.csv) · [Unscaled](assets/modern_individuals_unscaled.csv) |
+| Ancient individuals | 6,804 | [Scaled](assets/ancient_individuals_scaled.csv) · [Unscaled](assets/ancient_individuals_unscaled.csv) |
+| Akbari et al. · subset | 5,105 | [Scaled](assets/akbari_scaled.csv) · [Unscaled](assets/akbari_unscaled.csv) |
+
+Use **Ancient** to rank groups or individuals by Euclidean distance across the 25 scaled axes. The two sets of ancient averages overlap. Choose one at a time. [Curated groups](assets/ancient.csv) have period labels and dates. [AADR groups](assets/aadr_groups.csv) use the original group IDs. Their [membership file](assets/aadr_members.csv) lists every sample in each mean. See the [selection rules](METHOD.md#ancient-genomes).
+
 ## Individual samples
 
 [samples.csv](assets/samples.csv) has coordinates for 10,418 people from the [Allen Ancient DNA Resource](https://doi.org/10.7910/DVN/FFIDCW) (AADR), 6,804 ancient and 3,614 present-day. Each row gives the AADR ID and group, country, date, source study and marker coverage. [samples_scaled.csv](assets/samples_scaled.csv) has the same people as `Group:ID` and 25 scaled values, ready to paste into Vahaduo. [Unscaled rows](assets/samples_unscaled.csv) use the same names and order.
+
+The downloadable individuals and the larger modern panel have different sources and selection rules. Averaging the public individuals alone will not reproduce the modern panel.
 
 We left out records with low coverage, AADR quality warnings, repeated people and results that contradict published coordinates. See [filters and counts](METHOD.md#individual-samples).
 

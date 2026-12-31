@@ -1,0 +1,63 @@
+.history{display:flex;flex-direction:column;min-width:0;gap:9px}
+.history p,#inputGuide{font-size:13px;margin:0}
+.history .toolbar{flex-wrap:wrap}
+.history .toolbar select{margin:0;max-width:100%}
+.history .tablebox{min-height:210px}
+.history th{z-index:1}
+.history td,.history th{padding:6px 8px;white-space:nowrap;vertical-align:middle}
+.history td small{display:block;color:#4a5260;font:12px/1.35 Tahoma,Arial,sans-serif;margin-top:3px;white-space:normal}
+.history td button:not(.inline){font-size:12px;padding:4px 9px;min-height:25px}
+.history tbody tr:hover{background:#e2edff}
+.history .inline{font:inherit;text-decoration:underline;text-underline-offset:2px;background:none;min-height:0;box-shadow:none;padding:0;text-align:left;color:#003884;cursor:pointer;white-space:normal}
+.history .inline:hover{color:#000080}
+.history td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+.history .pager{justify-content:center;gap:12px;font-size:13px}
+#pastFind{flex:1}
+#inputError{color:#762800}
+#inputError:empty{display:none}
+#match,#pastCount{overflow-wrap:anywhere}
+#inputClose{margin-left:auto}
+.inputPanel{padding:18px}
+#pasteRow{display:block;margin:10px 0;width:100%;resize:vertical;font:13px/1.4 monospace}
+#pastFile{max-width:100%}
+#inputGuide{margin-bottom:10px}
+#inputDialog{max-height:92svh;overflow:auto}
+#paste{grid-column:1/-1}
+@media(min-width:761px) and (max-width:1070px){
+  .tabs button{padding:5px 8px}
+  .history td,.history th{padding:5px 4px}
+}
+@media(max-width:760px){
+  .history .tablebox{height:320px;flex:auto;min-height:240px}
+  .history td,.history th{padding:6px 4px}
+  .history .toolbar{gap:5px}
+  #pastFind{min-width:120px}
+  #pastSet,#period{max-width:100%}
+}
+@media(max-width:600px){
+  .tabs{padding-left:0}
+  .tabs button,.tabs #panels{padding:5px 4px;font-size:12px;margin-right:1px}
+  .tabs #panels{margin-right:0}
+  .history td,.history th{padding:6px 3px;font-size:12px}
+  .history td small{font-size:11px}
+  .history td button:not(.inline){padding:4px 6px}
+  .history .toolbar select{min-width:0}
+  .history .pager{gap:5px;flex-wrap:wrap}
+  #pastBody td:first-child,#pastBody td:nth-child(3){font-size:11px}
+  #pastSet{flex:1 1 49%}
+}
+@media(max-width:354px){
+  .tabs{flex-wrap:wrap}
+  .tabs button,.tabs #panels{font-size:11px;padding:4px 3px}
+}
+#inputDialog #inputError{overflow-wrap:anywhere}
+#period[hidden]{display:none}
+
+#downloads td:nth-child(2),#downloads th:nth-child(2){text-align:right}
+#downloads td:last-child{white-space:nowrap}
+#downloads td{padding-block:8px}
+@media(max-width:400px){
+  nav button{padding-inline:2px;font-size:12px}
+  #downloads table{font-size:12px}
+  #downloads td:last-child{white-space:normal}
+}
