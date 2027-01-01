@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; worker-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>openG25 v1.0.2</title>
+<title>openG25 v1.0.3</title>
 <link rel="icon" href="web/helix.svg">
-<link rel="stylesheet" href="web/screen.css?v=1.0.2">
-<link rel="stylesheet" href="web/history.css?v=1.0.2">
-<link rel="stylesheet" href="web/bench.css?v=1.0.2">
-<script type="module" src="web/main.js?v=1.0.2"></script>
+<link rel="stylesheet" href="web/screen.css?v=1.0.3">
+<link rel="stylesheet" href="web/history.css?v=1.0.3">
+<link rel="stylesheet" href="web/bench.css?v=1.0.3">
+<script type="module" src="web/main.js?v=1.0.3"></script>
 </head>
 <body>
 <main id="window">
-<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong>v1.0.2</strong>
+<header><img src="web/helix.svg" alt="" width="19" height="19">openG25<strong><a id="releases" href="https://github.com/fj-blanco/openG25/releases" target="_blank" rel="noopener noreferrer" title="Release history on GitHub">v1.0.3 · Releases ↗</a></strong>
 <button data-info="help" title="Help" aria-label="Help">?</button><button id="maximize" title="Expand window" aria-label="Expand window">□</button><button id="reset" title="Clear sample" aria-label="Clear sample">×</button></header>
 <nav aria-label="Workbench">
 <button id="open"><u>F</u>ile…</button><button data-info="downloads" title="Sample coordinates and population averages on GitHub">CSV files…</button><button data-info="results"><u>B</u>enchmarks</button><button data-info="about"><u>M</u>ethod</button><button data-info="privacy"><u>P</u>rivacy</button><button data-info="help"><u>H</u>elp</button>
@@ -104,20 +104,20 @@
 <dialog id="dialog"><header><img src="web/helix.svg" width="18" height="18" alt=""><span id="title"></span><button aria-label="Close dialog" id="close">×</button></header>
 <article id="downloads" hidden>
 <h2>openG25 coordinates on GitHub</h2>
-<p>Browse <a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/samples.csv" target="_blank" rel="noopener noreferrer">all 10,418 samples with metadata ↗</a>, including country, date, study and marker coverage.</p>
+<p>Browse <a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/samples.csv" target="_blank" rel="noopener noreferrer">all 10,418 samples with metadata ↗</a>, including country, date, study and marker coverage.</p>
 <p>Select a table to view the scaled CSV on GitHub, or download either scale for Vahaduo.</p>
 <div class="sunken"><table><thead><tr><th>Table on GitHub ↗</th><th>Rows</th><th>Download CSV</th></tr></thead>
 <tbody>
-<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/modern_scaled.csv" target="_blank" rel="noopener noreferrer">Modern averages, detailed</a></td><td>536</td><td><a href="assets/modern_scaled.csv?v=1.0.2" download>Scaled</a> · <a href="assets/modern_unscaled.csv?v=1.0.2" download>Unscaled</a></td></tr>
-<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/regional_scaled.csv" target="_blank" rel="noopener noreferrer">Modern averages, regional</a></td><td>507</td><td><a href="assets/regional_scaled.csv?v=1.0.2" download>Scaled</a> · <a href="assets/regional_unscaled.csv?v=1.0.2" download>Unscaled</a></td></tr>
-<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/ancient_scaled.csv" target="_blank" rel="noopener noreferrer">Ancient averages, curated</a></td><td>52</td><td><a href="assets/ancient_scaled.csv?v=1.0.2" download>Scaled</a> · <a href="assets/ancient_unscaled.csv?v=1.0.2" download>Unscaled</a></td></tr>
-<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/aadr_groups_scaled.csv" target="_blank" rel="noopener noreferrer">Ancient averages by AADR group</a></td><td>185</td><td><a href="assets/aadr_groups_scaled.csv?v=1.0.2" download>Scaled</a> · <a href="assets/aadr_groups_unscaled.csv?v=1.0.2" download>Unscaled</a></td></tr>
-<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/modern_individuals_scaled.csv" target="_blank" rel="noopener noreferrer">Modern individuals</a></td><td>3,614</td><td><a href="assets/modern_individuals_scaled.csv?v=1.0.2" download>Scaled</a> · <a href="assets/modern_individuals_unscaled.csv?v=1.0.2" download>Unscaled</a></td></tr>
-<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/ancient_individuals_scaled.csv" target="_blank" rel="noopener noreferrer">Ancient individuals</a></td><td>6,804</td><td><a href="assets/ancient_individuals_scaled.csv?v=1.0.2" download>Scaled</a> · <a href="assets/ancient_individuals_unscaled.csv?v=1.0.2" download>Unscaled</a></td></tr>
-<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/akbari_scaled.csv" target="_blank" rel="noopener noreferrer">Akbari et al. · subset</a></td><td>5,105</td><td><a href="assets/akbari_scaled.csv?v=1.0.2" download>Scaled</a> · <a href="assets/akbari_unscaled.csv?v=1.0.2" download>Unscaled</a></td></tr>
+<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/modern_scaled.csv" target="_blank" rel="noopener noreferrer">Modern averages, detailed</a></td><td>536</td><td><a href="assets/modern_scaled.csv?v=1.0.3" download>Scaled</a> · <a href="assets/modern_unscaled.csv?v=1.0.3" download>Unscaled</a></td></tr>
+<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/regional_scaled.csv" target="_blank" rel="noopener noreferrer">Modern averages, regional</a></td><td>507</td><td><a href="assets/regional_scaled.csv?v=1.0.3" download>Scaled</a> · <a href="assets/regional_unscaled.csv?v=1.0.3" download>Unscaled</a></td></tr>
+<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/ancient_scaled.csv" target="_blank" rel="noopener noreferrer">Ancient averages, curated</a></td><td>52</td><td><a href="assets/ancient_scaled.csv?v=1.0.3" download>Scaled</a> · <a href="assets/ancient_unscaled.csv?v=1.0.3" download>Unscaled</a></td></tr>
+<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/aadr_groups_scaled.csv" target="_blank" rel="noopener noreferrer">Ancient averages by AADR group</a></td><td>185</td><td><a href="assets/aadr_groups_scaled.csv?v=1.0.3" download>Scaled</a> · <a href="assets/aadr_groups_unscaled.csv?v=1.0.3" download>Unscaled</a></td></tr>
+<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/modern_individuals_scaled.csv" target="_blank" rel="noopener noreferrer">Modern individuals</a></td><td>3,614</td><td><a href="assets/modern_individuals_scaled.csv?v=1.0.3" download>Scaled</a> · <a href="assets/modern_individuals_unscaled.csv?v=1.0.3" download>Unscaled</a></td></tr>
+<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/ancient_individuals_scaled.csv" target="_blank" rel="noopener noreferrer">Ancient individuals</a></td><td>6,804</td><td><a href="assets/ancient_individuals_scaled.csv?v=1.0.3" download>Scaled</a> · <a href="assets/ancient_individuals_unscaled.csv?v=1.0.3" download>Unscaled</a></td></tr>
+<tr><td><a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/akbari_scaled.csv" target="_blank" rel="noopener noreferrer">Akbari et al. · subset</a></td><td>5,105</td><td><a href="assets/akbari_scaled.csv?v=1.0.3" download>Scaled</a> · <a href="assets/akbari_unscaled.csv?v=1.0.3" download>Unscaled</a></td></tr>
 </tbody></table></div>
 <p>The Akbari subset is included in the ancient individuals. The two sets of ancient averages overlap.</p>
-<p><a href="https://github.com/fj-blanco/openG25/tree/v1.0.2/assets" target="_blank" rel="noopener noreferrer">All files on GitHub ↗</a> · <a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/assets/aadr_members.csv" target="_blank" rel="noopener noreferrer">AADR group members ↗</a></p>
+<p><a href="https://github.com/fj-blanco/openG25/tree/v1.0.3/assets" target="_blank" rel="noopener noreferrer">All files on GitHub ↗</a> · <a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/assets/aadr_members.csv" target="_blank" rel="noopener noreferrer">AADR group members ↗</a></p>
 </article>
 <article id="references" hidden>
 <h2>Comparison panel</h2>
@@ -143,7 +143,7 @@
 <p>The limit is 512 MiB after decompression. You need at least 50,000 matched core SNPs. If you opened this page inside another app, try opening the link directly in Safari, Chrome or Firefox.</p>
 <h2>WeGene (微基因) and 23MoFang (23魔方)</h2>
 <p>Choose the original autosomal chip text file (.txt or .snp), with columns for marker ID, chromosome, position and genotype. Keep the header. Avoid the expanded imputed file and Y-only reports. Extract password-protected ZIPs first.</p>
-<p>If the header omits the source, choose it under Chip source before opening the file. The choice labels the result only. Marker overlap determines the projection. See Benchmarks → Chips for the simulated results and the limits of each comparison.</p>
+<p>If the header omits the source, choose it under Chip source before opening the file. The choice labels the result only. When the build is missing, the reader checks 23MoFang marker positions on all 22 autosomes. If you see “GRCh37 inferred”, the result includes markers recovered by position. Marker overlap determines the projection. See Benchmarks → Chips for the simulated results and the limits of each comparison.</p>
 <h2>First download</h2>
 <p>The model is 151 MiB. On a slow connection this can take several minutes. Choose <b>Load model first</b> to finish downloading before you select a file. Keep this tab open. If interrupted, try again. When storage is available, the browser reuses verified parts of the model.</p>
 <p>If the browser runs out of memory, close other tabs or try a computer. If a ZIP does not open, extract the file and choose the text file inside.</p>
@@ -156,15 +156,15 @@
 <p>openG25 is an independent open-source project. It is not affiliated with or endorsed by Davidski or Eurogenes. Global25 coordinates were used as training and evaluation targets. All openG25 coordinates are independently computed estimates.</p>
 <p>We fitted the projection using public genotype panels. It estimates a position on 25 scaled genetic axes. Missing core markers enter a joint least-squares calculation. A second step corrects the position using the calls that the first one fails to explain. On chips that lack many core markers, the other markers of the chip help estimate the missing signal.</p>
 <p>The dense calculation adjusts for differences in marker coverage. It uses only the calls in your file and needs no ancestry label.</p>
-<p>The reader matches autosomal rsIDs and checks alleles on either strand. Files that declare build 37 can also use positions. The closest marker list gives a suggested chip version. Companies sometimes use almost identical lists.</p>
+<p>The reader matches autosomal rsIDs and checks alleles on either strand. The reader can also use positions when the file declares build 37 or the marker list supports that inference. The closest marker list gives a suggested chip version. Companies sometimes use almost identical lists.</p>
 <h2>Reference panel</h2>
 <p>We projected modern samples with openG25 and averaged them by population. For samples that helped train the model, we adjusted the estimates to account for their influence on the axes. This adjustment only affects the references.</p>
 <p>The overview combines points by sample count. Zoom in to see regions, then local samples. In the distance table, Regional gives Catalonia one entry and the Valencian Community one. Detailed lists each local reference. A close match cannot identify a birthplace. Colored areas show one standard deviation along each main direction of variation. Click a point to check the sample count. Small groups give less stable averages.</p>
 <p>Europe uses a fixed European reference plane. The other views use principal components of modern openG25 averages. Each view has its own axes.</p>
-<p>Tick Ancient to add averages of published ancient genomes, colored by archaeological period. Hover over a diamond, or tap it, to read its name. They are projected onto the modern axes and have no effect on them, or on modern distances. Open Ancient to compare against 52 group averages or 6,804 individuals. The Akbari filter matches sample IDs in the paper’s supplementary table. It covers part of the study collection. Two groups can overlap on a plot and still differ on the other coordinates. <a href="assets/ancient.csv?v=1.0.2" download>Counts, dates and coordinates</a></p>
-<p>Regional averages · <a href="assets/regional.csv?v=1.0.2" download>Counts and coordinates</a> · <a href="assets/regional_scaled.csv?v=1.0.2" download>Scaled rows</a> · <a href="assets/regional_unscaled.csv?v=1.0.2" download>Unscaled rows</a></p>
-<p>Individual samples · <a href="assets/samples.csv?v=1.0.2" download>Table with metadata</a> · <a href="assets/samples_scaled.csv?v=1.0.2" download>Scaled rows</a> · <a href="assets/samples_unscaled.csv?v=1.0.2" download>Unscaled rows</a></p>
-<p>Detailed averages · <a href="assets/populations.csv?v=1.0.2" download>Counts and coordinates</a> · <a href="assets/modern_scaled.csv?v=1.0.2" download>Scaled rows</a> · <a href="assets/modern_unscaled.csv?v=1.0.2" download>Unscaled rows</a></p>
+<p>Tick Ancient to add averages of published ancient genomes, colored by archaeological period. Hover over a diamond, or tap it, to read its name. They are projected onto the modern axes and have no effect on them, or on modern distances. Open Ancient to compare against 52 group averages or 6,804 individuals. The Akbari filter matches sample IDs in the paper’s supplementary table. It covers part of the study collection. Two groups can overlap on a plot and still differ on the other coordinates. <a href="assets/ancient.csv?v=1.0.3" download>Counts, dates and coordinates</a></p>
+<p>Regional averages · <a href="assets/regional.csv?v=1.0.3" download>Counts and coordinates</a> · <a href="assets/regional_scaled.csv?v=1.0.3" download>Scaled rows</a> · <a href="assets/regional_unscaled.csv?v=1.0.3" download>Unscaled rows</a></p>
+<p>Individual samples · <a href="assets/samples.csv?v=1.0.3" download>Table with metadata</a> · <a href="assets/samples_scaled.csv?v=1.0.3" download>Scaled rows</a> · <a href="assets/samples_unscaled.csv?v=1.0.3" download>Unscaled rows</a></p>
+<p>Detailed averages · <a href="assets/populations.csv?v=1.0.3" download>Counts and coordinates</a> · <a href="assets/modern_scaled.csv?v=1.0.3" download>Scaled rows</a> · <a href="assets/modern_unscaled.csv?v=1.0.3" download>Unscaled rows</a></p>
 <p>openG25 estimates can differ from Global25 coordinates. A nearby population describes genetic similarity in this panel. It cannot establish an ancestor or an ethnicity.</p>
 </article>
 <article id="results" hidden>
@@ -193,8 +193,10 @@
 <p>Use the original four-column raw chip export. If the file has no company header, select the provider before opening it. The provider label never changes your coordinates.</p>
 <div class="sunken"><table><thead><tr><th>Chip vs. dense openG25</th><th>Same first</th><th>Median</th><th>P95</th></tr></thead>
 <tbody><tr><td>WeGene · March 2016</td><td>42/44</td><td>0.00481</td><td>0.00646</td></tr>
-<tr><td>23MoFang · proxy</td><td>41/44</td><td>0.00705</td><td>0.00927</td></tr></tbody></table></div>
-<p class="fine">These are simulations on 44 genomes. The WeGene list supplied 212,530 matching core markers. For 23MoFang we used a community lookup table with 179,335 matching core markers. We could not verify its chip version. Neither row measures accuracy on customer files.</p>
+<tr><td>23MoFang · GRCh37</td><td>41/44</td><td>0.00709</td><td>0.00934</td></tr>
+<tr><td>Same markers · build omitted¹</td><td>39/44</td><td>0.00823</td><td>0.01131</td></tr></tbody></table></div>
+<p class="fine">We simulated the markers shared by 26 23MoFang exports on 44 genomes. With GRCh37 the reader used 179,296 core markers. The chip version is unknown. These results measure the effect of marker coverage, not accuracy against Global25.</p>
+<p class="fine">¹ Without build detection, the same files supplied 155,385 core markers. The browser now checks the build automatically when the header omits it.</p>
 <h2>Measured arrays and simulated kits</h2>
 <div id="kitFigures" class="figures">
 <label>Figure <select aria-label="Chip figure"><option>5 · Paired GSA and genome</option><option>6 · Simulated kits</option></select></label>
@@ -238,7 +240,7 @@
 <p>The comparison stays in this tab. Closing this window clears the pasted Global25 row.</p>
 </form>
 </section>
-<p class="fine" id="benchVersion">The original figures say β8. Version 1.0.0 kept that projection. Group results cannot predict one person’s error. <a href="https://github.com/fj-blanco/openG25/blob/v1.0.2/METHOD.md#benchmarks" target="_blank" rel="noopener noreferrer">Methods and sources ↗</a></p>
+<p class="fine" id="benchVersion">The original figures say β8. Version 1.0.0 kept that projection. Group results cannot predict one person’s error. <a href="https://github.com/fj-blanco/openG25/blob/v1.0.3/METHOD.md#benchmarks" target="_blank" rel="noopener noreferrer">Methods and sources ↗</a></p>
 </article>
 <article id="privacy" hidden>
 <h2>What leaves this device?</h2>

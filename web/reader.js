@@ -50,9 +50,9 @@ async function each(stream, callback){
     }
   } finally {reader.releaseLock();}
 }
-importScripts("model.js?v=1.0.2","chips.js?v=1.0.2");
+importScripts("model.js?v=1.0.3","chips.js?v=1.0.3");
 let engine;
-async function run({file,files,errors,provider},retry37=false){
+async function run({file,files,errors,provider},retry37=""){
   if(!engine)engine=await loadModel(files);
   if(!file){postMessage({ready:true});return;}
   const {api,mem}=engine;
@@ -64,7 +64,7 @@ async function run({file,files,errors,provider},retry37=false){
     mem.set(build,api.address(3));api.feed(build.length);
   }
   const {stream,size,checksum}=await openFile(file);
-  const chip=chipReader(provider);
+  const chip=chipReader(provider,engine);
   let n=0,hash=-1,nextReport=0;
   await each(stream,chunk=>{
     n+=chunk.length;
@@ -90,12 +90,15 @@ async function run({file,files,errors,provider},retry37=false){
   api.clear();
   const detected=await chip.finish();
   if(retry37){
-    if(detected?.evidence!=="probes"||detected.declared)stop("Marker list changed. Reopen the original file.");
+    if(detected?.evidence!==retry37||detected.declared)stop("Marker list changed. Reopen the original file.");
     detected.inferred=true;
+  }else if(detected?.evidence==="mf" && !detected.declared && (code===0 || code===2)){
+    status("GRCh37 detected. Reading additional markers locally",94);
+    return run({file,files,errors,provider},"mf");
   }else if(code===2 && stats[0] && detected?.evidence==="probes" && !detected.declared){
     // The full ordered probe/position list matches the GRCh37 reference.
     // Reopen locally only after a failed projection. Never retry by brand.
-    return run({file,files,errors,provider},true);
+    return run({file,files,errors,provider},"probes");
   }
   if(code && detected && code===2 && !stats[0])stop(detected.source+" needs a raw chip file with genotype calls in the fourth column. A marker list alone has no DNA calls.");
   if(code)stop(errors[code]+" ("+stats[2].toLocaleString("en")+" core SNPs)");

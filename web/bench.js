@@ -1,5 +1,5 @@
-import {parseRows} from "./references.js?v=1.0.2";
-import {longName} from "./labels.js?v=1.0.2";
+import {parseRows} from "./references.js?v=1.0.3";
+import {longName} from "./labels.js?v=1.0.3";
 
 const $=id=>document.getElementById(id);
 export function benchmarks({current,regional,factors,distance,row}) {

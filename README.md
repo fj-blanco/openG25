@@ -8,9 +8,9 @@ openG25 is an independent open-source project. It is not affiliated with or endo
 
 The browser downloads the same model for everyone, about 151 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## Version 1.0.2
+## Version 1.0.3
 
-Projection version 1.0.0. You can keep your v1.0.0 coordinates. This update adds WeGene and 23MoFang to the file picker. Benchmarks now includes six figures and a local comparison with your own Global25 row.
+Projection version 1.0.0. If your 23MoFang export lacks a genome build, try opening it again. The browser can now recognize GRCh37 from marker positions and use more of your file. The projection model and reference tables are unchanged.
 
 For reproducible comparisons, record the version, panel and scale. The middle number changes when the projection changes. The last number covers the site, catalog and documentation. Incompatible changes start a new major version.
 
@@ -20,7 +20,7 @@ For reproducible comparisons, record the version, panel and scale. The middle nu
 
 The web app supports the four-column autosomal chip exports from **WeGene (微基因)** and **23MoFang (23魔方)**. Use the original text file. Leave **Chip source** on Auto detect if the company is in the header. You can also select it manually. This labels the file without changing the calculation.
 
-The [WeGene simulation](METHOD.md#chinese-chip-exports) uses one list from March 2016. The 23MoFang simulation uses a community marker table of unknown chip version. Neither simulation measures accuracy on real customer files.
+The [WeGene simulation](METHOD.md#chinese-chip-exports) uses one list from March 2016. The 23MoFang simulation uses markers shared by 26 exports. Its median distance to dense openG25 was 0.00709 with GRCh37 and 0.00823 without build detection. Neither simulation measures accuracy on real customer files.
 
 ### Changes from beta 7 to beta 8
 
@@ -91,6 +91,8 @@ print(result.profile, result.native)
 print(result.csv())
 print(result.csv(scale="unscaled"))
 ```
+
+For a four-column 23MoFang export with internal `mf` IDs, use `python -m openg25.detect sample.txt` to check for GRCh37 automatically. In Python, `from openg25.detect import project` gives you `result, inferred = project(path)`. The original API and command keep their previous behavior. Keep the header if present.
 
 Python reports the internal marker profile used for the calculation. For example, a WeGene file can use the 23andMe v4 profile. The website checks the provider separately.
 

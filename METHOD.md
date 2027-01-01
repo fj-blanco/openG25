@@ -27,11 +27,24 @@ We tested the four-column raw file layout with synthetic genotypes. Use the orig
 
 The distance to the same person's dense openG25 result had a median of 0.00481 and P95 of 0.00646. Across 490 regional averages, 42 of 44 retained their first match and 44 of 44 ranked it first or second. These results describe the simulated marker set. They do not measure error against published Global25 or validate current WeGene products.
 
-**23MoFang.** The [v1](https://static.23mofang.com/paper/23MoFangWhitePaper1-1.pdf#page=14) and [v2 white papers](https://static.23mofang.com/paper/23MoFangWhitePaper-Chipsv2-180621.pdf#page=14) describe a four-column GRCh37 export. An unlabelled file that starts with the eleven positions in their example is shown as a possible match only. We have no verified manufacturer list or paired 23MoFang measurements.
+**23MoFang.** The [v1](https://static.23mofang.com/paper/23MoFangWhitePaper1-1.pdf#page=14) and [v2 white papers](https://static.23mofang.com/paper/23MoFangWhitePaper-Chipsv2-180621.pdf#page=14) describe a four-column GRCh37 export. An unlabelled file that starts with the eleven positions in their example is shown as a possible match only. The chip revision is unknown.
+
+We found 770,723 autosomal markers common to 26 exports, matching on ID, chromosome and position. Only those three fields determined the simulated marker set. The same 44 genomes supplied calls for 320,105 markers. We left the rest missing. The distances below compare each simulated result with that person’s dense openG25 result, using the same 490 regional averages as above.
+
+| 23MoFang simulation | Core markers | Median | P95 | Same nearest | Within top two |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GRCh37 | 179,296 | 0.00709 | 0.00934 | 41/44 | 44/44 |
+| Header removed, detection off | 155,385 | 0.00823 | 0.01131 | 39/44 | 43/44 |
+
+Knowing the build reduced the distance for 40 of 44 genomes. Files that already specify GRCh37 already used these markers. This comparison does not measure customer accuracy against Global25.
+
+**Build detection.** Some exports have internal `mf` probe IDs. For an ordered four-column export with no build declaration, the reader checks a fixed sample of rsIDs against the GRCh37 map in the model. At least 2,500 distinct anchors must agree, with at least 20 on every autosome and no sampled conflicts. Each autosome must also have at least 250 internal probes and at least 30% of their positions in the map. The check is limited to the observed opening patterns and similar list sizes. A successful check lets the reader match internal probes by position. The web app reports the inference. The provider selector cannot trigger it. In Python, use `python -m openg25.detect` for this check.
+
+**Earlier community list.**
 
 We used the [Mothdna conversion table](https://github.com/Mothdna/Admix-container/tree/534bdcf11591739dab962967bbc6eb22b797a8c8) as a proxy. It includes 10 of the 11 example positions. The table could combine revisions. Of 771,330 autosomal positions we could simulate 320,369, including 179,335 core markers. Using internal probe IDs and GRCh37 positions, the median distance to dense openG25 was 0.00705 and P95 was 0.00927. The closest match stayed first for 41 of 44 people and among the first two for 44 of 44.
 
-Some exports use internal IDs beginning with a lowercase a. If too few markers match, the browser can retry a file that lacks a build using GRCh37. This requires an exact match to the full ordered list of internal IDs and positions. Selecting the provider alone never triggers this. Python users need to keep an explicit GRCh37 header for positional matching.
+Some exports use internal IDs beginning with a lowercase a. If too few markers match, the browser can retry a file that lacks a build using GRCh37. This requires an exact match to the full ordered list of internal IDs and positions. Selecting the provider alone never triggers this. For this older probe format Python still needs an explicit GRCh37 header.
 
 ### Comparing your own rows
 

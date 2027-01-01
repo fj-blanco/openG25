@@ -30,3 +30,6 @@
   .figures label{gap:4px}
   #comparison select{display:block;margin:6px 0}
 }
+
+#releases{color:inherit;letter-spacing:normal;text-transform:none;text-underline-offset:2px}
+@media(max-width:400px){#window>header strong{padding:0 4px;font-size:11px}}

@@ -1,8 +1,8 @@
-import {benchmarks} from "./bench.js?v=1.0.2";
-import {historyPanel} from "./history.js?v=1.0.2";
-import {parseRows} from "./references.js?v=1.0.2";
-import {color,contours} from "./areas.js?v=1.0.2";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=1.0.2";
+import {benchmarks} from "./bench.js?v=1.0.3";
+import {historyPanel} from "./history.js?v=1.0.3";
+import {parseRows} from "./references.js?v=1.0.3";
+import {color,contours} from "./areas.js?v=1.0.3";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=1.0.3";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -441,17 +441,21 @@ function show({coordinates:values,stats,detected}){
     if(detected){
       const {source,evidence}=detected;
       const verified=evidence==="list";
-      $("profile").textContent=(evidence==="prefix"?"Possible ":"")+source+(verified?" · March 2016":"");
+      $("profile").textContent=(evidence==="prefix" || (evidence==="mf" && !detected.confirmed)?"Possible ":"")+source+(verified?" · March 2016":"");
       $("match").textContent={
         header:"Source from file header. Chip version unknown.",
         selected:"Source selected manually. Chip version unknown.",
         prefix:"First markers match the example in the 23MoFang white paper. Source unconfirmed.",
         list:"Exact match to the published autosomal marker list.",
+        mf:detected.inferred?"GRCh37 inferred from marker positions on all 22 autosomes.":"GRCh37 marker positions verified. Chip version unknown.",
         probes:detected.inferred?"GRCh37 inferred from an exact match to the Mothdna probe list.":"Matches the Mothdna probe list. Chip version unknown.",
         rsids:"Matches the Mothdna rsID list. Chip version unknown."
       }[evidence];
       $("accuracy").textContent=verified && name==="23andMe v4" && "1.0.0"==="1.0.0"?
         "2016 list vs. dense openG25 · simulated, n = 44. Median 0.00481, P95 0.00646. Group estimate only.":
+        evidence==="mf" && detected.rows>=765000 && detected.rows<=775000 &&
+        native>=170000 && native<=185000 && name==="Unrecognized array" && "1.0.0"==="1.0.0"?
+        "Similar 23MoFang marker sets vs. dense openG25 · simulated, n = 44. Median 0.00709, P95 0.00934. Group estimate only.":
         evidence==="probes" && name==="Unrecognized array" && "1.0.0"==="1.0.0"?
         "Community list vs. dense openG25 · simulated, n = 44. Median 0.00705, P95 0.00927. Chip accuracy unverified.":
         "No benchmark for this marker set. You can compare your own Global25 row below.";
@@ -494,7 +498,7 @@ function start(file){
   let last=performance.now(),reading=prepared;
   const started=last;
   try{
-    worker??=new Worker("web/reader.js?v=1.0.2");
+    worker??=new Worker("web/reader.js?v=1.0.3");
     const current=worker;
     prepared=false;
     const active=()=>current===worker;
@@ -603,7 +607,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=1.0.2",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=1.0.3",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }
