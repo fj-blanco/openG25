@@ -8,14 +8,18 @@ The reader needs at least 50,000 matching core markers. Use a single diploid sam
 
 ## Benchmarks
 
-Version 1.0.0 uses the beta 8 model and reference panel unchanged. The beta 8 results below apply to both versions.
+Version 1.1.0 keeps the dense projection and reference tables from v1.0.0. For 23andMe v5, FamilyTreeDNA v1 and v3, MyHeritage v2 and v3, Living DNA v1 and GSA, a shared linear map with an intercept adjusts the 25 coordinates. We fitted it on masked genomes to approximate their dense results. The adjustment preserves the length of the coordinate vector and uses no population labels.
+
+On 66 paired GSA and genome files, median distance to the same person’s dense estimate fell from 0.00643 to 0.00601. Using the original 490 reference groups, the nearest match agreed with the genome for 57 people, down from 58. Agreement with published Global25 rose from 51 to 52. The website uses a larger reference panel for live searches. The six original figures describe v1.0.0. The table below uses v1.1.0.
+
+For the 16 simulated kits, 31 of the 44 people also appeared in the original reference averages. We recomputed all 490 averages after excluding the overlapping samples from the 109 genomes set aside for chip development. This changes some rankings but leaves the distances between paired estimates unchanged. The separate WeGene and 23MoFang results retain their original rankings with overlap.
 
 We measured Euclidean distance to published scaled Global25 coordinates across all 25 axes. A smaller value means closer agreement. P95 gives the distance at the 95th percentile.
 
 | Input | People | Median | P95 |
 | --- | ---: | ---: | ---: |
 | Dense, available markers | 446 | 0.01028 | 0.01302 |
-| GSA, measured against genome targets | 66 | 0.01021 | 0.01445 |
+| GSA, measured against genome targets | 66 | 0.01018 | 0.01393 |
 
 The nine studies include 219 people from northern Lebanon. The 66 Ukrainian arrays repeat people from the larger comparison. These development results describe groups. They cannot give an error bar for your file.
 

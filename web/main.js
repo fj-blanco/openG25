@@ -1,8 +1,8 @@
-import {benchmarks} from "./bench.js?v=1.0.3";
-import {historyPanel} from "./history.js?v=1.0.3";
-import {parseRows} from "./references.js?v=1.0.3";
-import {color,contours} from "./areas.js?v=1.0.3";
-import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=1.0.3";
+import {benchmarks} from "./bench.js?v=1.1.0";
+import {historyPanel} from "./history.js?v=1.1.0";
+import {parseRows} from "./references.js?v=1.1.0";
+import {color,contours} from "./areas.js?v=1.1.0";
+import {regionZoom,detailZoom,labelFor,longName,matches,normal,overview,pin,diamond,ink,periods} from "./labels.js?v=1.1.0";
 const $ = id => document.getElementById(id);
 const fmt = x => x.toFixed(5);
 const num = x => x.toLocaleString("en");
@@ -451,12 +451,12 @@ function show({coordinates:values,stats,detected}){
         probes:detected.inferred?"GRCh37 inferred from an exact match to the Mothdna probe list.":"Matches the Mothdna probe list. Chip version unknown.",
         rsids:"Matches the Mothdna rsID list. Chip version unknown."
       }[evidence];
-      $("accuracy").textContent=verified && name==="23andMe v4" && "1.0.0"==="1.0.0"?
+      $("accuracy").textContent=verified && name==="23andMe v4" && "1.1.0"==="1.1.0"?
         "2016 list vs. dense openG25 · simulated, n = 44. Median 0.00481, P95 0.00646. Group estimate only.":
         evidence==="mf" && detected.rows>=765000 && detected.rows<=775000 &&
-        native>=170000 && native<=185000 && name==="Unrecognized array" && "1.0.0"==="1.0.0"?
+        native>=170000 && native<=185000 && name==="Unrecognized array" && "1.1.0"==="1.1.0"?
         "Similar 23MoFang marker sets vs. dense openG25 · simulated, n = 44. Median 0.00709, P95 0.00934. Group estimate only.":
-        evidence==="probes" && name==="Unrecognized array" && "1.0.0"==="1.0.0"?
+        evidence==="probes" && name==="Unrecognized array" && "1.1.0"==="1.1.0"?
         "Community list vs. dense openG25 · simulated, n = 44. Median 0.00705, P95 0.00927. Chip accuracy unverified.":
         "No benchmark for this marker set. You can compare your own Global25 row below.";
     }else{
@@ -498,7 +498,7 @@ function start(file){
   let last=performance.now(),reading=prepared;
   const started=last;
   try{
-    worker??=new Worker("web/reader.js?v=1.0.3");
+    worker??=new Worker("web/reader.js?v=1.1.0");
     const current=worker;
     prepared=false;
     const active=()=>current===worker;
@@ -607,7 +607,7 @@ $("referenceFile").onchange=async e=>{
   }catch(error){$("panelError").textContent=error.message;}
 };
 async function asset(file){
-  const r=await fetch("assets/"+file+"?v=1.0.3",{credentials:"omit"});
+  const r=await fetch("assets/"+file+"?v=1.1.0",{credentials:"omit"});
   if(!r.ok)throw Error();
   return file.endsWith(".json")?r.json():r.text();
 }

@@ -50,7 +50,7 @@ async function each(stream, callback){
     }
   } finally {reader.releaseLock();}
 }
-importScripts("model.js?v=1.0.3","chips.js?v=1.0.3");
+importScripts("model.js?v=1.1.0","chips.js?v=1.1.0");
 let engine;
 async function run({file,files,errors,provider},retry37=""){
   if(!engine)engine=await loadModel(files);

@@ -1,7 +1,7 @@
 {
-  "version": "1.0.3",
-  "coordinates": "1.0.0",
-  "engine": "1b7f7896a192465b9bd328183b8de9cc6138bef98ee2e0d9deae1df8de87b1e6",
+  "version": "1.1.0",
+  "coordinates": "1.1.0",
+  "engine": "d260ec88513eda19eb3991c0d521c589cd44f487c57ac01c1b8cf4290f225f3a",
   "counts": {
     "panel": 7839,
     "detailed": 536,
@@ -27,7 +27,7 @@
     "ancient_individuals_unscaled.csv": "a615e7e519cf2d4313256fbf3bdab00a8f3b9352437829d390e8636c49cdcc39",
     "ancient_scaled.csv": "7b5a6a7aaedb92ebff0edc4d2bf0ce81ea36544c7103742f3e99bf6277c9c3ff",
     "ancient_unscaled.csv": "f013082f2c2241560449cd9e8f0897a4ebcb7594324e51e201a039025e7299d5",
-    "benchmarks.json": "ae0f4bc1cdf6e53195e2c68edffd647627d2d3d3e78ad10638e5edb3f3904af1",
+    "benchmarks.json": "0b86326c9e3069f7dc9ddf64742c9dcafa8229d0309f6a6fd19a608b24acdee9",
     "blocks.json": "35c7e158ce40322389f97325e390ab1b4edd8cd8852e360cfcb768a933296f01",
     "modern_individuals_scaled.csv": "78374500b1cd1f4b0d3eb4916d1a40a586b16f8606c8f1de3e6439bc29efb6a2",
     "modern_individuals_unscaled.csv": "b9ca6e07c87dbb5bebe85ba255951647f791860a973b4516618ffe7c06b51598",

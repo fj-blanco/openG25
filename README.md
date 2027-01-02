@@ -8,15 +8,15 @@ openG25 is an independent open-source project. It is not affiliated with or endo
 
 The browser downloads the same model for everyone, about 151 MiB on first use. Choose **Load model first** to prepare it before opening a file. The browser can save verified model blocks to resume an interrupted download. Your DNA file, its name and your coordinates stay on your device. Treat saved coordinates as private data too.
 
-## Version 1.0.3
+## Version 1.1.0
 
-Projection version 1.0.0. If your 23MoFang export lacks a genome build, try opening it again. The browser can now recognize GRCh37 from marker positions and use more of your file. The projection model and reference tables are unchanged.
+Projection version 1.1.0. This release updates chip calibration for 23andMe v5, FamilyTreeDNA v1 and v3, MyHeritage v2 and v3, Living DNA v1 and GSA. Dense coordinates and reference tables are unchanged.
 
 For reproducible comparisons, record the version, panel and scale. The middle number changes when the projection changes. The last number covers the site, catalog and documentation. Incompatible changes start a new major version.
 
 ### Benchmarks and chip files
 
-[See the six figures and chip results](https://fj-blanco.github.io/openG25/#benchmarks). The figures retain the beta 8 labels. Version 1.0.0 uses the same projection. To compare a result with your own Global25 coordinates, open a raw file or paste an openG25 row. Choose **Compare with Global25…** and paste the other row in the correct scale. Both rows stay on your device.
+[See the six figures and chip results](https://fj-blanco.github.io/openG25/#benchmarks). The six figures show the original model. The chip table uses v1.1.0. To compare a result with your own Global25 coordinates, open a raw file or paste an openG25 row. Choose **Compare with Global25…** and paste the other row in the correct scale. Both rows stay on your device.
 
 The web app supports the four-column autosomal chip exports from **WeGene (微基因)** and **23MoFang (23魔方)**. Use the original text file. Leave **Chip source** on Auto detect if the company is in the header. You can also select it manually. This labels the file without changing the calculation.
 

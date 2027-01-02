@@ -62,7 +62,7 @@ async function* blocks(name,meta,cache,report){
   while(offset<size){
     let req;
     try{
-      req=await request("assets/"+name+"?coordinates=1.0.0",offset,failures>0);
+      req=await request("assets/"+name+"?coordinates=1.1.0",offset,failures>0);
       const reader=req.response.body.getReader();
       let skip=req.response.status===200?offset:0;
       let part,filled=0;
@@ -112,7 +112,7 @@ function streamOf(parts){
 async function loadModel(files){
   status("Starting the projection engine",0);
   const [wasm,raw,cache]=await Promise.all([
-    smallFile("openg25/project.wasm?v=1.0.3"),smallFile("assets/blocks.json?v=1.0.3"),
+    smallFile("openg25/project.wasm?v=1.1.0"),smallFile("assets/blocks.json?v=1.1.0"),
     optionalStore(()=>caches.open("openG25-model-1"))
   ]);
   const manifest=JSON.parse(new TextDecoder().decode(raw));
